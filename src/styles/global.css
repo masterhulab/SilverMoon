@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+	:root {
+		--hue: 165;
+		--primary: oklch(0.62 0.14 var(--hue));
+		--primary-hover: oklch(0.55 0.16 var(--hue));
+		--primary-soft: oklch(0.95 0.03 var(--hue));
+		--primary-soft-hover: oklch(0.9 0.05 var(--hue));
+
+		--page-bg: oklch(0.965 0.008 var(--hue));
+		--card-bg: rgba(255, 255, 255, 0.9);
+		--card-bg-solid: #ffffff;
+		--float-bg: rgba(255, 255, 255, 0.96);
+		--border-color: oklch(0.9 0.01 var(--hue));
+
+		--text-main: oklch(0.24 0.015 var(--hue));
+		--text-muted: oklch(0.48 0.015 var(--hue));
+		--text-faint: oklch(0.64 0.01 var(--hue));
+
+		--radius-card: 1rem;
+		--radius-btn: 0.625rem;
+		--shadow-card: 0 2px 14px -4px rgba(15, 23, 42, 0.06);
+	}
+
+	:root.dark {
+		--primary: oklch(0.72 0.13 var(--hue));
+		--primary-hover: oklch(0.78 0.14 var(--hue));
+		--primary-soft: oklch(0.27 0.04 var(--hue));
+		--primary-soft-hover: oklch(0.32 0.05 var(--hue));
+
+		--page-bg: oklch(0.165 0.014 var(--hue));
+		--card-bg: rgba(30, 34, 42, 0.86);
+		--card-bg-solid: #1e222a;
+		--float-bg: rgba(26, 30, 38, 0.96);
+		--border-color: oklch(0.28 0.016 var(--hue));
+
+		--text-main: oklch(0.92 0.008 var(--hue));
+		--text-muted: oklch(0.72 0.012 var(--hue));
+		--text-faint: oklch(0.54 0.012 var(--hue));
+
+		--shadow-card: 0 4px 20px -6px rgba(0, 0, 0, 0.45);
+	}
+
+	html {
+		background-color: var(--page-bg);
+		color: var(--text-main);
+		font-family:
+			-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+			"Microsoft YaHei", sans-serif;
+		scroll-behavior: smooth;
+		scroll-padding-top: 5.5rem;
+	}
+
+	body {
+		min-height: 100vh;
+		overflow-x: hidden;
+		line-height: 1.65;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	code,
+	pre,
+	kbd,
+	samp {
+		font-family:
+			"JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	}
+
+	mark {
+		background-color: var(--primary-soft);
+		color: var(--primary);
+		border-radius: 0.25rem;
+		padding: 0 0.2rem;
+		font-weight: 600;
+	}
+}
