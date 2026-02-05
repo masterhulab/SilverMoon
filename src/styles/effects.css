@@ -1,0 +1,66 @@
+/* Custom scrollbar matching Firefly's subtle look */
+::-webkit-scrollbar {
+	width: 7px;
+	height: 7px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: oklch(0.65 0.02 var(--hue) / 0.35);
+	border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--primary);
+}
+
+.card-base {
+	background-color: var(--card-bg);
+	border: 1px solid var(--border-color);
+	border-radius: var(--radius-card);
+	box-shadow: var(--shadow-card);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+}
+
+.nav-glass {
+	background-color: color-mix(in srgb, var(--card-bg-solid) 78%, transparent);
+	border-bottom: 1px solid var(--border-color);
+	backdrop-filter: blur(14px);
+	-webkit-backdrop-filter: blur(14px);
+}
+
+.btn-soft {
+	background-color: var(--primary-soft);
+	color: var(--primary);
+	border-radius: var(--radius-btn);
+	transition:
+		background-color 0.18s ease,
+		color 0.18s ease,
+		transform 0.15s ease;
+}
+
+.btn-soft:hover {
+	background-color: var(--primary-soft-hover);
+}
+
+.btn-soft:active {
+	transform: scale(0.97);
+}
+
+/* Smooth fade for Astro View Transitions (avoid transform in final state so fixed children stay viewport-bound) */
+@keyframes pageFadeIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.onload-fade {
+	animation: pageFadeIn 0.24s ease-out;
+}
