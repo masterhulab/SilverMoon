@@ -1,0 +1,30 @@
+---
+import { siteConfig } from "@/config/site";
+
+const { defaultHue, defaultMode } = siteConfig.theme;
+---
+
+<script is:inline define:vars={{ defaultHue, defaultMode }}>
+	(function () {
+		function applySavedTheme() {
+			var mode = localStorage.getItem("mh-theme-mode") || defaultMode;
+			var isDark =
+				mode === "dark" ||
+				(mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+			document.documentElement.classList.toggle("dark", isDark);
+			document.documentElement.dataset.theme = isDark ? "github-dark" : "github-light";
+
+			var savedHue = localStorage.getItem("mh-theme-hue");
+			var hue = savedHue !== null ? parseInt(savedHue, 10) : defaultHue;
+			if (!isNaN(hue) && hue >= 0 && hue <= 360) {
+				document.documentElement.style.setProperty("--hue", String(hue));
+			}
+		}
+
+		applySavedTheme();
+		if (!window.__mhThemeInitBound) {
+			window.__mhThemeInitBound = true;
+			document.addEventListener("astro:after-swap", applySavedTheme);
+		}
+	})();
+</script>
