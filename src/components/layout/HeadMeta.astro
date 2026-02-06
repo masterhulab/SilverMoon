@@ -1,0 +1,78 @@
+---
+import { siteConfig } from "@/config/site";
+
+export interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+	article?: {
+		publishedTime: Date;
+		modifiedTime?: Date;
+		tags?: string[];
+		category?: string;
+	};
+}
+
+const { title, description, image, article } = Astro.props;
+const pageTitle = title ? `${title} | ${siteConfig.title}` : siteConfig.title;
+const pageDesc = description || siteConfig.description;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? siteConfig.siteUrl).toString();
+const ogImage = new URL(
+	image || siteConfig.banner.image,
+	Astro.site ?? siteConfig.siteUrl,
+).toString();
+
+const jsonLd = article
+	? {
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			headline: title || siteConfig.title,
+			description: pageDesc,
+			image: ogImage,
+			datePublished: article.publishedTime.toISOString(),
+			dateModified: (article.modifiedTime ?? article.publishedTime).toISOString(),
+			author: {
+				"@type": "Person",
+				name: siteConfig.profile.name,
+			},
+			mainEntityOfPage: {
+				"@type": "WebPage",
+				"@id": canonicalUrl,
+			},
+		}
+	: {
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			name: siteConfig.title,
+			description: siteConfig.description,
+			url: siteConfig.siteUrl,
+		};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="generator" content={Astro.generator} />
+<title>{pageTitle}</title>
+<meta name="description" content={pageDesc} />
+<meta name="keywords" content={siteConfig.keywords.join(", ")} />
+<meta name="author" content={siteConfig.profile.name} />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" href="/favicon/favicon-light-32.png" sizes="32x32" media="(prefers-color-scheme: light)" />
+<link rel="icon" href="/favicon/favicon-dark-32.png" sizes="32x32" media="(prefers-color-scheme: dark)" />
+<link rel="apple-touch-icon" href="/favicon/favicon-light-180.png" />
+<link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
+<link rel="alternate" type="application/rss+xml" title={siteConfig.title} href="/rss.xml" />
+
+<meta property="og:type" content={article ? "article" : "website"} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={pageDesc} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:site_name" content={siteConfig.title} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={pageDesc} />
+<meta name="twitter:image" content={ogImage} />
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
