@@ -1,0 +1,206 @@
+---
+import { Monitor, Moon, Palette, RotateCcw, Sun } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const defaultHue = siteConfig.theme.defaultHue;
+const ui = getUi(siteConfig.lang);
+---
+
+<div class="relative flex items-center gap-1">
+	<button
+		id="hue-toggle-btn"
+		type="button"
+		aria-label={ui.hueToggleAria}
+		aria-expanded="false"
+		aria-controls="hue-panel"
+		class="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+		title={ui.hueToggleAria}
+	>
+		<Palette class="h-4 w-4" />
+	</button>
+
+	<button
+		id="theme-mode-btn"
+		type="button"
+		aria-label={ui.themeToggleAria}
+		data-label-light={ui.themeLight}
+		data-label-dark={ui.themeDark}
+		data-label-system={ui.themeSystem}
+		class="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+		title={ui.themeToggleAria}
+	>
+		<Sun id="icon-sun" class="hidden h-4 w-4" />
+		<Moon id="icon-moon" class="hidden h-4 w-4" />
+		<Monitor id="icon-system" class="hidden h-4 w-4" />
+	</button>
+
+	<div
+		id="hue-panel"
+		role="dialog"
+		aria-label={ui.hueTitle}
+		class="card-base invisible absolute right-0 top-12 z-50 w-64 origin-top-right scale-95 p-4 opacity-0 transition-all duration-150"
+	>
+		<div class="mb-3 flex items-center justify-between">
+			<span class="text-xs font-semibold text-[var(--text-main)]">{ui.hueTitle}</span>
+			<div class="flex items-center gap-2">
+				<span
+					id="hue-value-badge"
+					class="rounded bg-[var(--primary-soft)] px-1.5 py-0.5 font-mono text-xs text-[var(--primary)]"
+				>
+					{defaultHue}
+				</span>
+				<button
+					id="hue-reset-btn"
+					type="button"
+					aria-label={ui.hueReset}
+					class="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+					title={ui.hueReset}
+				>
+					<RotateCcw class="h-3.5 w-3.5" />
+				</button>
+			</div>
+		</div>
+		<input
+			id="hue-slider"
+			type="range"
+			min="0"
+			max="360"
+			value={defaultHue}
+			class="h-2.5 w-full cursor-pointer appearance-none rounded-lg"
+			style="background: linear-gradient(to right, oklch(0.68 0.16 0), oklch(0.68 0.16 60), oklch(0.68 0.16 120), oklch(0.68 0.16 180), oklch(0.68 0.16 240), oklch(0.68 0.16 300), oklch(0.68 0.16 360));"
+		/>
+	</div>
+</div>
+
+<script>
+	import {
+		applyHue,
+		applyThemeMode,
+		getStoredHue,
+		getStoredMode,
+		resetHue,
+		setupSystemThemeListener,
+	} from "@/utils/theme";
+	import type { ThemeMode } from "@/types/config";
+
+	const MODES: ThemeMode[] = ["light", "dark", "system"];
+
+	let themeCtrl: AbortController | null = null;
+
+	function syncIcons(mode: ThemeMode) {
+		const sun = document.getElementById("icon-sun");
+		const moon = document.getElementById("icon-moon");
+		const sys = document.getElementById("icon-system");
+		const modeBtn = document.getElementById("theme-mode-btn");
+		sun?.classList.toggle("hidden", mode !== "light");
+		moon?.classList.toggle("hidden", mode !== "dark");
+		sys?.classList.toggle("hidden", mode !== "system");
+		if (modeBtn) {
+			const label =
+				mode === "light"
+					? modeBtn.dataset.labelLight
+					: mode === "dark"
+						? modeBtn.dataset.labelDark
+						: modeBtn.dataset.labelSystem;
+			if (label) modeBtn.title = label;
+		}
+	}
+
+	function setupThemeControls() {
+		themeCtrl?.abort();
+		themeCtrl = new AbortController();
+		const { signal } = themeCtrl;
+
+		setupSystemThemeListener();
+
+		const modeBtn = document.getElementById("theme-mode-btn");
+		const hueBtn = document.getElementById("hue-toggle-btn");
+		const huePanel = document.getElementById("hue-panel");
+		const hueSlider = document.getElementById("hue-slider") as HTMLInputElement | null;
+		const hueBadge = document.getElementById("hue-value-badge");
+		const hueReset = document.getElementById("hue-reset-btn");
+
+		syncIcons(getStoredMode());
+		const currentHue = getStoredHue();
+		if (hueSlider) hueSlider.value = String(currentHue);
+		if (hueBadge) hueBadge.textContent = String(currentHue);
+
+		const setPanelOpen = (open: boolean) => {
+			if (!huePanel || !hueBtn) return;
+			hueBtn.setAttribute("aria-expanded", String(open));
+			huePanel.classList.toggle("invisible", !open);
+			huePanel.classList.toggle("opacity-0", !open);
+			huePanel.classList.toggle("scale-95", !open);
+		};
+
+		modeBtn?.addEventListener(
+			"click",
+			() => {
+				const cur = getStoredMode();
+				const next = MODES[(MODES.indexOf(cur) + 1) % MODES.length];
+				applyThemeMode(next);
+				syncIcons(next);
+			},
+			{ signal },
+		);
+
+		hueBtn?.addEventListener(
+			"click",
+			(e) => {
+				e.stopPropagation();
+				const isOpen = hueBtn.getAttribute("aria-expanded") === "true";
+				setPanelOpen(!isOpen);
+			},
+			{ signal },
+		);
+
+		hueSlider?.addEventListener(
+			"input",
+			() => {
+				const val = Number.parseInt(hueSlider.value, 10);
+				applyHue(val);
+				if (hueBadge) hueBadge.textContent = String(val);
+			},
+			{ signal },
+		);
+
+		hueReset?.addEventListener(
+			"click",
+			() => {
+				const def = resetHue();
+				if (hueSlider) hueSlider.value = String(def);
+				if (hueBadge) hueBadge.textContent = String(def);
+			},
+			{ signal },
+		);
+
+		document.addEventListener(
+			"click",
+			(e) => {
+				if (
+					huePanel &&
+					!huePanel.contains(e.target as Node) &&
+					!hueBtn?.contains(e.target as Node)
+				) {
+					setPanelOpen(false);
+				}
+			},
+			{ signal },
+		);
+
+		document.addEventListener(
+			"keydown",
+			(e) => {
+				if (e.key === "Escape") setPanelOpen(false);
+			},
+			{ signal },
+		);
+	}
+
+	document.addEventListener("astro:page-load", setupThemeControls);
+	document.addEventListener("astro:before-swap", () => {
+		themeCtrl?.abort();
+		themeCtrl = null;
+	});
+</script>
