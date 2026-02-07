@@ -1,0 +1,111 @@
+---
+import { ChevronRight, X } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const ui = getUi(siteConfig.lang);
+
+const navItems = siteConfig.nav;
+---
+
+<div
+	id="mobile-drawer-backdrop"
+	class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs transition-opacity"
+	aria-hidden="true"
+>
+</div>
+
+<aside
+	id="mobile-drawer"
+	role="dialog"
+	aria-modal="true"
+	aria-label={ui.mobileNavAria}
+	class="fixed inset-y-0 right-0 z-50 flex w-72 translate-x-full flex-col border-l border-[var(--border-color)] bg-[var(--card-bg-solid)] p-5 shadow-2xl transition-transform duration-200"
+>
+	<div class="mb-5 flex items-center justify-between border-b border-[var(--border-color)] pb-3">
+		<span class="font-semibold text-[var(--text-main)]">{siteConfig.title}</span>
+		<button
+			id="mobile-drawer-close"
+			type="button"
+			aria-label={ui.closeMenu}
+			class="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+		>
+			<X class="h-4 w-4" />
+		</button>
+	</div>
+
+	<nav class="flex flex-1 flex-col gap-1 overflow-y-auto">
+		{
+			navItems.map((item) => (
+				<div class="flex flex-col">
+					<a
+						href={item.url}
+						target={item.external ? "_blank" : undefined}
+						rel={item.external ? "noopener noreferrer" : undefined}
+						class="mobile-nav-link flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+					>
+						<span>{item.name}</span>
+						<ChevronRight class="h-4 w-4 text-[var(--text-faint)]" />
+					</a>
+					{item.children && item.children.length > 0 && (
+						<div class="ml-3 flex flex-col gap-0.5 border-l border-[var(--border-color)] pl-3">
+							{item.children.map((sub) => (
+								<a
+									href={sub.url}
+									class="mobile-nav-link rounded-md px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+								>
+									{sub.name}
+								</a>
+							))}
+						</div>
+					)}
+				</div>
+			))
+		}
+	</nav>
+</aside>
+
+<script>
+	let drawerCtrl: AbortController | null = null;
+
+	function setupMobileDrawer() {
+		drawerCtrl?.abort();
+		drawerCtrl = new AbortController();
+		const { signal } = drawerCtrl;
+
+		const openBtn = document.getElementById("mobile-menu-btn");
+		const closeBtn = document.getElementById("mobile-drawer-close");
+		const drawer = document.getElementById("mobile-drawer");
+		const backdrop = document.getElementById("mobile-drawer-backdrop");
+
+		const setOpen = (open: boolean) => {
+			if (!drawer || !backdrop) return;
+			drawer.classList.toggle("translate-x-full", !open);
+			backdrop.classList.toggle("hidden", !open);
+			document.body.style.overflow = open ? "hidden" : "";
+		};
+
+		openBtn?.addEventListener("click", () => setOpen(true), { signal });
+		closeBtn?.addEventListener("click", () => setOpen(false), { signal });
+		backdrop?.addEventListener("click", () => setOpen(false), { signal });
+
+		document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+			link.addEventListener("click", () => setOpen(false), { signal });
+		});
+
+		document.addEventListener(
+			"keydown",
+			(e) => {
+				if (e.key === "Escape") setOpen(false);
+			},
+			{ signal },
+		);
+	}
+
+	document.addEventListener("astro:page-load", setupMobileDrawer);
+	document.addEventListener("astro:before-swap", () => {
+		drawerCtrl?.abort();
+		drawerCtrl = null;
+		document.body.style.overflow = "";
+	});
+</script>
