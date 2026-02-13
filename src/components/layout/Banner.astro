@@ -1,0 +1,108 @@
+---
+import { siteConfig } from "@/config/site";
+
+export interface Props {
+	title?: string;
+	subtitle?: string;
+	isHome?: boolean;
+	headingTag?: "h1" | "p";
+}
+
+const {
+	title = siteConfig.title,
+	subtitle = siteConfig.subtitle,
+	isHome = false,
+	headingTag = "h1",
+} = Astro.props;
+
+const HeadingTag = headingTag;
+const height = isHome ? siteConfig.banner.homeHeight : siteConfig.banner.pageHeight;
+const { image, darkImage } = siteConfig.banner;
+const scrim =
+	"linear-gradient(135deg, oklch(0.2 0.04 var(--hue) / 0.36), oklch(0.14 0.03 calc(var(--hue) + 30) / 0.56))";
+---
+
+{
+	siteConfig.banner.enable && (
+		<section
+			class="relative w-full overflow-hidden bg-slate-900"
+			style={`height: ${height};`}
+		>
+			<div
+				class:list={[
+					"absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-500",
+					darkImage ? "opacity-100 dark:opacity-0" : "opacity-100",
+				]}
+				style={`background-image: ${scrim}, url('${image}');`}
+			/>
+			{
+				darkImage && (
+					<div
+						class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-0 transition-opacity duration-500 dark:opacity-100"
+						style={`background-image: ${scrim}, url('${darkImage}');`}
+					/>
+				)
+			}
+			<div class="relative z-10 mx-auto flex h-full max-w-7xl flex-col items-center justify-center px-4 text-center text-white">
+				<HeadingTag class="text-2xl font-bold tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] sm:text-4xl">
+					{title}
+				</HeadingTag>
+				{subtitle && (
+					<p class="mt-2.5 max-w-2xl text-sm text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)] sm:text-base">
+						{subtitle}
+					</p>
+				)}
+			</div>
+
+			{siteConfig.banner.waves && (
+				<div class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-10 overflow-hidden sm:h-14">
+					<svg
+						class="h-full w-full"
+						viewBox="0 24 150 28"
+						preserveAspectRatio="none"
+						shape-rendering="auto"
+						aria-hidden="true"
+					>
+						<defs>
+							<path
+								id="mh-wave"
+								d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"
+							/>
+						</defs>
+						<g class="wave-parallax">
+							<use href="#mh-wave" x="48" y="0" fill="var(--page-bg)" fill-opacity="0.4" />
+							<use href="#mh-wave" x="48" y="3" fill="var(--page-bg)" fill-opacity="0.65" />
+							<use href="#mh-wave" x="48" y="6" fill="var(--page-bg)" />
+						</g>
+					</svg>
+				</div>
+			)}
+		</section>
+	)
+}
+
+<style>
+	.wave-parallax > use {
+		animation: move-wave 22s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+	}
+	.wave-parallax > use:nth-child(1) {
+		animation-delay: -2s;
+		animation-duration: 12s;
+	}
+	.wave-parallax > use:nth-child(2) {
+		animation-delay: -4s;
+		animation-duration: 16s;
+	}
+	.wave-parallax > use:nth-child(3) {
+		animation-delay: -6s;
+		animation-duration: 24s;
+	}
+	@keyframes move-wave {
+		0% {
+			transform: translate3d(-90px, 0, 0);
+		}
+		100% {
+			transform: translate3d(85px, 0, 0);
+		}
+	}
+</style>
