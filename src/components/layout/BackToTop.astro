@@ -1,0 +1,53 @@
+---
+import { ArrowUp } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const ui = getUi(siteConfig.lang);
+---
+
+<button
+	id="back-to-top-btn"
+	type="button"
+	aria-label={ui.backToTop}
+	class="card-base pointer-events-none fixed bottom-6 right-5 z-40 flex h-10 w-10 translate-y-3 items-center justify-center text-[var(--text-muted)] opacity-0 transition-all duration-200 hover:border-[var(--primary)] hover:text-[var(--primary)]"
+	title={ui.backToTop}
+>
+	<ArrowUp class="h-4 w-4" />
+</button>
+
+<script>
+	let backTopCtrl: AbortController | null = null;
+
+	function setupBackToTop() {
+		backTopCtrl?.abort();
+		backTopCtrl = new AbortController();
+		const { signal } = backTopCtrl;
+
+		const btn = document.getElementById("back-to-top-btn");
+		if (!btn) return;
+
+		const toggleVisibility = () => {
+			const show = window.scrollY > 320;
+			btn.classList.toggle("opacity-0", !show);
+			btn.classList.toggle("translate-y-3", !show);
+			btn.classList.toggle("pointer-events-none", !show);
+		};
+
+		toggleVisibility();
+		window.addEventListener("scroll", toggleVisibility, { passive: true, signal });
+		btn.addEventListener(
+			"click",
+			() => {
+				window.scrollTo({ top: 0, behavior: "smooth" });
+			},
+			{ signal },
+		);
+	}
+
+	document.addEventListener("astro:page-load", setupBackToTop);
+	document.addEventListener("astro:before-swap", () => {
+		backTopCtrl?.abort();
+		backTopCtrl = null;
+	});
+</script>

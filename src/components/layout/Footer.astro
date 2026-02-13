@@ -1,0 +1,26 @@
+---
+import { siteConfig } from "@/config/site";
+
+const currentYear = new Date().getFullYear();
+const yearText =
+	currentYear > siteConfig.startYear
+		? `${siteConfig.startYear} - ${currentYear}`
+		: String(siteConfig.startYear);
+---
+
+<footer class="mt-12 border-t border-[var(--border-color)] bg-[var(--card-bg)] py-8 text-center text-xs text-[var(--text-muted)]">
+	<div class="mx-auto flex max-w-7xl flex-col items-center gap-2 px-4 sm:flex-row sm:justify-between sm:px-6 sm:pr-16">
+		<p>
+			&copy; {yearText} {siteConfig.profile.name}. All rights reserved.
+		</p>
+		<div class="flex items-center gap-4">
+			<a href="/rss.xml" class="transition-colors hover:text-[var(--primary)]">
+				RSS
+			</a>
+			<a href="/sitemap-index.xml" class="transition-colors hover:text-[var(--primary)]">
+				Sitemap
+			</a>
+			<span>Powered by Astro</span>
+		</div>
+	</div>
+</footer>
