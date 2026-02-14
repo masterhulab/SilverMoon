@@ -1,0 +1,25 @@
+---
+export interface Props {
+	hasSidebar?: boolean;
+}
+
+const { hasSidebar = true } = Astro.props;
+---
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+	{
+		hasSidebar && (
+			<aside class="order-2 flex flex-col gap-5 lg:order-1 lg:col-span-4 xl:col-span-3">
+				<slot name="sidebar" />
+			</aside>
+		)
+	}
+	<div
+		class:list={[
+			"order-1 min-w-0",
+			hasSidebar ? "lg:order-2 lg:col-span-8 xl:col-span-9" : "lg:col-span-12",
+		]}
+	>
+		<slot />
+	</div>
+</div>

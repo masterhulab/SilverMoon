@@ -1,0 +1,66 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "@fontsource-variable/jetbrains-mono";
+import "@/styles/global.css";
+import "@/styles/effects.css";
+import "@/styles/custom.css";
+import HeadExtra from "@/components/custom/HeadExtra.astro";
+import BackToTop from "@/components/layout/BackToTop.astro";
+import Banner from "@/components/layout/Banner.astro";
+import Footer from "@/components/layout/Footer.astro";
+import HeadMeta from "@/components/layout/HeadMeta.astro";
+import ThemeInitScript from "@/components/layout/ThemeInitScript.astro";
+import MobileDrawer from "@/components/navbar/MobileDrawer.astro";
+import Navbar from "@/components/navbar/Navbar.astro";
+import { siteConfig } from "@/config/site";
+
+export interface Props {
+	title?: string;
+	description?: string;
+	image?: string;
+	bannerTitle?: string;
+	bannerSubtitle?: string;
+	isHome?: boolean;
+	article?: {
+		publishedTime: Date;
+		modifiedTime?: Date;
+		tags?: string[];
+		category?: string;
+	};
+}
+
+const {
+	title,
+	description,
+	image,
+	bannerTitle,
+	bannerSubtitle,
+	isHome = false,
+	article,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+	<head>
+		<ThemeInitScript />
+		<HeadMeta title={title} description={description} image={image} article={article} />
+		<HeadExtra />
+		<ClientRouter />
+	</head>
+	<body class="flex min-h-screen flex-col">
+		<Navbar />
+		<MobileDrawer />
+		<Banner
+			title={bannerTitle ?? (isHome ? siteConfig.title : title)}
+			subtitle={bannerSubtitle ?? (isHome ? siteConfig.subtitle : undefined)}
+			isHome={isHome}
+			headingTag={article ? "p" : "h1"}
+		/>
+		<main class="onload-fade mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:py-8">
+			<slot />
+		</main>
+		<Footer />
+		<BackToTop />
+	</body>
+</html>
