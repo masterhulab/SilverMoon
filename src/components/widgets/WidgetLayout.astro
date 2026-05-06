@@ -1,0 +1,30 @@
+---
+export interface Props {
+	title: string;
+	moreUrl?: string;
+	moreLabel?: string;
+}
+
+const { title, moreUrl, moreLabel = "全部" } = Astro.props;
+---
+
+<section class="card-base p-4">
+	<div class="mb-3 flex items-center justify-between border-b border-[var(--border-color)] pb-2.5">
+		<h2 class="flex items-center gap-2 text-sm font-bold text-[var(--text-main)]">
+			<span class="h-3.5 w-1 rounded-full bg-[var(--primary)]" aria-hidden="true"></span>
+			<slot name="icon" />
+			<span>{title}</span>
+		</h2>
+		{
+			moreUrl && (
+				<a
+					href={moreUrl}
+					class="text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--primary)]"
+				>
+					{moreLabel} &rarr;
+				</a>
+			)
+		}
+	</div>
+	<slot />
+</section>
