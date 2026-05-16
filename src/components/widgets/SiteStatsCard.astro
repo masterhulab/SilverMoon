@@ -1,0 +1,43 @@
+---
+import { BarChart3 } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import { getCategoryCounts, getPublishedPosts, getSeriesList, getTagCounts } from "@/utils/posts";
+import WidgetLayout from "./WidgetLayout.astro";
+
+const ui = getUi(siteConfig.lang);
+
+const posts = await getPublishedPosts();
+const categoriesCount = getCategoryCounts(posts).length;
+const tagsCount = getTagCounts(posts).length;
+const seriesCount = getSeriesList(posts).length;
+const startDate = new Date(siteConfig.startYear, 0, 1);
+const runningDays = Math.max(
+	1,
+	Math.floor((Date.now() - startDate.getTime()) / (1000 * 60 * 60 * 24)),
+);
+---
+
+<WidgetLayout title={ui.siteStats}>
+	<BarChart3 slot="icon" class="h-4 w-4 text-[var(--primary)]" />
+	<div class="grid grid-cols-2 gap-2.5 text-center">
+		<div class="rounded-lg bg-[var(--page-bg)] p-2.5">
+			<div class="font-mono text-base font-bold text-[var(--primary)]">{posts.length}</div>
+			<div class="text-[11px] text-[var(--text-muted)]">{ui.statsPosts}</div>
+		</div>
+		<div class="rounded-lg bg-[var(--page-bg)] p-2.5">
+			<div class="font-mono text-base font-bold text-[var(--primary)]">{seriesCount}</div>
+			<div class="text-[11px] text-[var(--text-muted)]">{ui.statsSeries}</div>
+		</div>
+		<div class="rounded-lg bg-[var(--page-bg)] p-2.5">
+			<div class="font-mono text-base font-bold text-[var(--primary)]">
+				{categoriesCount} / {tagsCount}
+			</div>
+			<div class="text-[11px] text-[var(--text-muted)]">{ui.statsTaxonomy}</div>
+		</div>
+		<div class="rounded-lg bg-[var(--page-bg)] p-2.5">
+			<div class="font-mono text-base font-bold text-[var(--primary)]">{runningDays}</div>
+			<div class="text-[11px] text-[var(--text-muted)]">{ui.statsRunningDays}</div>
+		</div>
+	</div>
+</WidgetLayout>

@@ -1,0 +1,34 @@
+---
+import { Layers } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import { getPublishedPosts, getSeriesList } from "@/utils/posts";
+import WidgetLayout from "./WidgetLayout.astro";
+
+const posts = await getPublishedPosts();
+const seriesList = getSeriesList(posts);
+const ui = getUi(siteConfig.lang);
+---
+
+{
+	seriesList.length > 0 && (
+		<WidgetLayout title={ui.series}>
+			<Layers slot="icon" class="h-4 w-4 text-[var(--primary)]" />
+			<ul class="flex flex-col gap-1">
+				{seriesList.map((series) => (
+					<li>
+						<a
+							href={`/series/${encodeURIComponent(series.name)}/`}
+							class="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-[var(--text-main)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+						>
+							<span class="truncate">{series.name}</span>
+							<span class="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-mono text-xs text-[var(--primary)]">
+								{series.count} {ui.seriesCountUnit}
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</WidgetLayout>
+	)
+}
