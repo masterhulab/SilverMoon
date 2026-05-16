@@ -1,0 +1,16 @@
+---
+import { Megaphone } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import WidgetLayout from "./WidgetLayout.astro";
+
+const { enable, title, content } = siteConfig.announcement;
+---
+
+{
+	enable && (
+		<WidgetLayout title={title}>
+			<Megaphone slot="icon" class="h-4 w-4 text-[var(--primary)]" />
+			<p class="text-xs leading-relaxed text-[var(--text-muted)]">{content}</p>
+		</WidgetLayout>
+	)
+}
