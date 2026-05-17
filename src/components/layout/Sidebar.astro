@@ -1,0 +1,20 @@
+---
+import SidebarExtra from "@/components/custom/SidebarExtra.astro";
+import AnnouncementCard from "@/components/widgets/AnnouncementCard.astro";
+import CategoriesCard from "@/components/widgets/CategoriesCard.astro";
+import ProfileCard from "@/components/widgets/ProfileCard.astro";
+import SeriesCard from "@/components/widgets/SeriesCard.astro";
+import SiteStatsCard from "@/components/widgets/SiteStatsCard.astro";
+import TagsCard from "@/components/widgets/TagsCard.astro";
+---
+
+<div class="flex h-full flex-col gap-5">
+	<ProfileCard />
+	<AnnouncementCard />
+	<SeriesCard />
+	<CategoriesCard />
+	<TagsCard />
+	<SiteStatsCard />
+	<SidebarExtra />
+	<slot />
+</div>
