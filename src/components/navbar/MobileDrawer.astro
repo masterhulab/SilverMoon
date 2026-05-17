@@ -2,10 +2,23 @@
 import { ChevronRight, X } from "lucide-astro";
 import { siteConfig } from "@/config/site";
 import { getUi } from "@/config/ui";
+import { getPublishedPosts, getSeriesList } from "@/utils/posts";
 
 const ui = getUi(siteConfig.lang);
 
-const navItems = siteConfig.nav;
+const seriesList = getSeriesList(await getPublishedPosts());
+const navItems = siteConfig.nav.map((item) => {
+	if (item.url === "/series/" && seriesList.length > 0) {
+		return {
+			...item,
+			children: seriesList.map((s) => ({
+				name: s.name,
+				url: `/series/${encodeURIComponent(s.name)}/`,
+			})),
+		};
+	}
+	return item;
+});
 ---
 
 <div

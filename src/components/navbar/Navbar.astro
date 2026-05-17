@@ -2,11 +2,24 @@
 import { ChevronDown, Menu, Search, Terminal } from "lucide-astro";
 import { siteConfig } from "@/config/site";
 import { getUi } from "@/config/ui";
+import { getPublishedPosts, getSeriesList } from "@/utils/posts";
 import ThemeSwitch from "./ThemeSwitch.astro";
 
 const pathname = Astro.url.pathname;
 const ui = getUi(siteConfig.lang);
-const navItems = siteConfig.nav;
+const seriesList = getSeriesList(await getPublishedPosts());
+const navItems = siteConfig.nav.map((item) => {
+	if (item.url === "/series/" && seriesList.length > 0) {
+		return {
+			...item,
+			children: seriesList.map((s) => ({
+				name: s.name,
+				url: `/series/${encodeURIComponent(s.name)}/`,
+			})),
+		};
+	}
+	return item;
+});
 ---
 
 <header class="nav-glass sticky top-0 z-40 w-full transition-colors">
