@@ -1,0 +1,114 @@
+---
+import { render } from "astro:content";
+import { Calendar, Clock, Folder, Layers, Pin } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import { formatDate } from "@/utils/date";
+import { getPostCover, getPostTags, type PostEntry } from "@/utils/posts";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	post: PostEntry;
+}
+
+const { post } = Astro.props;
+const { remarkPluginFrontmatter } = await render(post);
+const minutes = remarkPluginFrontmatter?.minutes ?? 1;
+const excerpt = post.data.description || remarkPluginFrontmatter?.excerpt || "";
+const cover = getPostCover(post);
+const tags = getPostTags(post);
+const postUrl = `/posts/${post.id}/`;
+---
+
+<article
+	class="post-card card-base group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--primary)]"
+>
+	{
+		cover && (
+			<a
+				href={postUrl}
+				class="post-cover relative block h-44 w-full shrink-0 overflow-hidden bg-slate-200 dark:bg-slate-800"
+			>
+				<img
+					src={cover}
+					alt={post.data.title}
+					loading="lazy"
+					class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+				/>
+			</a>
+		)
+	}
+
+	<div class="flex flex-1 flex-col justify-between p-5">
+		<div>
+			<div class="mb-2.5 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+				{
+					post.data.pinned && (
+						<span class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">
+							<Pin class="h-3 w-3" />
+							<span>{ui.pinned}</span>
+						</span>
+					)
+				}
+				{
+					post.data.series && (
+						<a
+							href={`/series/${encodeURIComponent(post.data.series)}/`}
+							class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2 py-0.5 font-medium text-[var(--primary)] hover:underline"
+						>
+							<Layers class="h-3 w-3" />
+							<span>{post.data.series}</span>
+						</a>
+					)
+				}
+				<a
+					href={`/categories/${encodeURIComponent(post.data.category)}/`}
+					class="inline-flex items-center gap-1 transition-colors hover:text-[var(--primary)]"
+				>
+					<Folder class="h-3.5 w-3.5" />
+					<span>{post.data.category}</span>
+				</a>
+				<span class="inline-flex items-center gap-1">
+					<Calendar class="h-3.5 w-3.5" />
+					<time datetime={post.data.published.toISOString()}>
+						{formatDate(post.data.published)}
+					</time>
+				</span>
+				<span class="inline-flex items-center gap-1">
+					<Clock class="h-3.5 w-3.5" />
+					<span>{minutes} {ui.minutesUnit}</span>
+				</span>
+			</div>
+
+			<h2 class="text-lg font-bold leading-snug text-[var(--text-main)] transition-colors group-hover:text-[var(--primary)] sm:text-xl">
+				<a href={postUrl} class="block">
+					{post.data.title}
+				</a>
+			</h2>
+
+			{
+				excerpt && (
+					<p class="post-excerpt mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]">
+						{excerpt}
+					</p>
+				)
+			}
+		</div>
+
+		{
+			tags.length > 0 && (
+				<div class="post-tags mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border-color)] pt-3">
+					{tags.slice(0, 5).map((tag) => (
+						<a
+							href={`/tags/${encodeURIComponent(tag)}/`}
+							class="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 text-xs text-[var(--primary)] transition-colors hover:bg-[var(--primary-soft-hover)]"
+						>
+							#{tag}
+						</a>
+					))}
+				</div>
+			)
+		}
+	</div>
+</article>
