@@ -1,0 +1,86 @@
+---
+import { LayoutGrid, LayoutList, Rows3 } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const defaultLayout = siteConfig.theme.defaultLayout;
+const ui = getUi(siteConfig.lang);
+---
+
+<div
+	id="layout-switch-root"
+	data-default-layout={defaultLayout}
+	class="flex items-center gap-1 rounded-xl border border-[var(--border-color)] bg-[var(--card-bg)] p-1"
+>
+	<button
+		type="button"
+		data-layout-btn="list"
+		aria-label={ui.layoutList}
+		title={ui.layoutList}
+		class="layout-switch-btn flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:text-[var(--primary)]"
+	>
+		<LayoutList class="h-4 w-4" />
+	</button>
+	<button
+		type="button"
+		data-layout-btn="grid"
+		aria-label={ui.layoutGrid}
+		title={ui.layoutGrid}
+		class="layout-switch-btn flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:text-[var(--primary)]"
+	>
+		<LayoutGrid class="h-4 w-4" />
+	</button>
+	<button
+		type="button"
+		data-layout-btn="compact"
+		aria-label={ui.layoutCompact}
+		title={ui.layoutCompact}
+		class="layout-switch-btn flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:text-[var(--primary)]"
+	>
+		<Rows3 class="h-4 w-4" />
+	</button>
+</div>
+
+<script>
+	let layoutCtrl: AbortController | null = null;
+
+	function applyPostLayout(mode: string) {
+		const container = document.getElementById("post-list-container");
+		if (!container) return;
+		container.setAttribute("data-layout", mode);
+		document.querySelectorAll<HTMLButtonElement>(".layout-switch-btn").forEach((btn) => {
+			const isActive = btn.dataset.layoutBtn === mode;
+			btn.classList.toggle("bg-[var(--primary-soft)]", isActive);
+			btn.classList.toggle("text-[var(--primary)]", isActive);
+		});
+	}
+
+	function initLayoutSwitch() {
+		layoutCtrl?.abort();
+		layoutCtrl = new AbortController();
+		const { signal } = layoutCtrl;
+
+		const root = document.getElementById("layout-switch-root");
+		const fallbackLayout = root?.dataset.defaultLayout || "list";
+		const saved = localStorage.getItem("mh-post-layout") || fallbackLayout;
+		applyPostLayout(saved);
+
+		document.querySelectorAll<HTMLButtonElement>(".layout-switch-btn").forEach((btn) => {
+			btn.addEventListener(
+				"click",
+				() => {
+					const mode = btn.dataset.layoutBtn || fallbackLayout;
+					localStorage.setItem("mh-post-layout", mode);
+					applyPostLayout(mode);
+				},
+				{ signal },
+			);
+		});
+	}
+
+	document.addEventListener("astro:page-load", initLayoutSwitch);
+	document.addEventListener("astro:before-swap", () => {
+		layoutCtrl?.abort();
+		layoutCtrl = null;
+	});
+</script>
