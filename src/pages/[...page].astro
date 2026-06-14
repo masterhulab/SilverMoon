@@ -1,0 +1,100 @@
+---
+import type { GetStaticPathsOptions, Page } from "astro";
+import Pagination from "@/components/common/Pagination.astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import LayoutSwitch from "@/components/post/LayoutSwitch.astro";
+import PostCard from "@/components/post/PostCard.astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getPublishedPosts, type PostEntry } from "@/utils/posts";
+
+export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
+	const posts = await getPublishedPosts();
+	return paginate(posts, { pageSize: 10 });
+}
+
+interface Props {
+	page: Page<PostEntry>;
+}
+
+const { page } = Astro.props;
+const defaultLayout = siteConfig.theme.defaultLayout;
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout
+	isHome={page.currentPage === 1}
+	title={page.currentPage > 1 ? `${ui.pagePrefix}${page.currentPage}${ui.pageSuffix}` : undefined}
+>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+
+		<div class="mb-4 flex items-center justify-between">
+			<h2 class="text-sm font-semibold text-[var(--text-muted)]">
+				{ui.allPosts} <span class="font-mono text-[var(--primary)]">({page.total})</span>
+			</h2>
+			<LayoutSwitch />
+		</div>
+
+		{
+			page.data.length === 0 ? (
+				<div class="card-base p-10 text-center text-sm text-[var(--text-muted)]">
+					{ui.emptyPosts}
+				</div>
+			) : (
+				<div id="post-list-container" data-layout={defaultLayout} class="post-grid-root">
+					{page.data.map((post) => (
+						<PostCard post={post} />
+					))}
+				</div>
+			)
+		}
+
+		<Pagination
+			currentPage={page.currentPage}
+			lastPage={page.lastPage}
+			prevUrl={page.url.prev}
+			nextUrl={page.url.next}
+		/>
+	</MainGridLayout>
+</BaseLayout>
+
+<style>
+	.post-grid-root {
+		display: grid;
+		gap: 1.25rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	@media (min-width: 768px) {
+		.post-grid-root[data-layout="list"] :global(.post-card) {
+			flex-direction: row;
+		}
+		.post-grid-root[data-layout="list"] :global(.post-cover) {
+			width: 15rem;
+			height: auto;
+			min-height: 11.5rem;
+		}
+	}
+
+	.post-grid-root[data-layout="grid"] {
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+	}
+
+	@media (min-width: 640px) {
+		.post-grid-root[data-layout="grid"] {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.post-grid-root[data-layout="compact"] {
+		gap: 0.75rem;
+	}
+	.post-grid-root[data-layout="compact"] :global(.post-cover),
+	.post-grid-root[data-layout="compact"] :global(.post-excerpt),
+	.post-grid-root[data-layout="compact"] :global(.post-tags) {
+		display: none;
+	}
+</style>

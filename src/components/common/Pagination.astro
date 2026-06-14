@@ -1,0 +1,69 @@
+---
+import { ChevronLeft, ChevronRight } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	currentPage: number;
+	lastPage: number;
+	prevUrl?: string;
+	nextUrl?: string;
+	basePath?: string;
+}
+
+const { currentPage, lastPage, prevUrl, nextUrl, basePath = "/" } = Astro.props;
+
+const pages = Array.from({ length: lastPage }, (_, i) => i + 1);
+const pageHref = (p: number) => (p === 1 ? basePath : `${basePath}${p}/`);
+---
+
+{
+	lastPage > 1 && (
+		<nav aria-label={ui.paginationAria} class="mt-6 flex items-center justify-center gap-2">
+			{prevUrl ? (
+				<a
+					href={prevUrl}
+					aria-label={ui.prevPage}
+					class="card-base flex h-9 w-9 items-center justify-center text-[var(--text-main)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+				>
+					<ChevronLeft class="h-4 w-4" />
+				</a>
+			) : (
+				<span class="card-base flex h-9 w-9 cursor-not-allowed items-center justify-center text-[var(--text-faint)] opacity-50">
+					<ChevronLeft class="h-4 w-4" />
+				</span>
+			)}
+
+			{pages.map((p) => (
+				<a
+					href={pageHref(p)}
+					aria-current={p === currentPage ? "page" : undefined}
+					class:list={[
+						"flex h-9 min-w-9 items-center justify-center rounded-xl px-3 text-sm font-medium transition-colors",
+						p === currentPage
+							? "bg-[var(--primary)] text-white shadow-sm"
+							: "card-base text-[var(--text-main)] hover:border-[var(--primary)] hover:text-[var(--primary)]",
+					]}
+				>
+					{p}
+				</a>
+			))}
+
+			{nextUrl ? (
+				<a
+					href={nextUrl}
+					aria-label={ui.nextPage}
+					class="card-base flex h-9 w-9 items-center justify-center text-[var(--text-main)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+				>
+					<ChevronRight class="h-4 w-4" />
+				</a>
+			) : (
+				<span class="card-base flex h-9 w-9 cursor-not-allowed items-center justify-center text-[var(--text-faint)] opacity-50">
+					<ChevronRight class="h-4 w-4" />
+				</span>
+			)}
+		</nav>
+	)
+}
