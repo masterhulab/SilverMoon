@@ -1,0 +1,87 @@
+---
+import { Calendar, Clock, FileText, Folder, Layers, RefreshCw } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import { formatDate } from "@/utils/date";
+import { getPostTags, type PostEntry } from "@/utils/posts";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	post: PostEntry;
+	minutes: number;
+	words: number;
+}
+
+const { post, minutes, words } = Astro.props;
+const tags = getPostTags(post);
+---
+
+<header class="mb-6 border-b border-[var(--border-color)] pb-5">
+	<div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+		{
+			post.data.series && (
+				<a
+					href={`/series/${encodeURIComponent(post.data.series)}/`}
+					class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary)] hover:underline"
+				>
+					<Layers class="h-3.5 w-3.5" />
+					<span>{post.data.series}</span>
+				</a>
+			)
+		}
+		<a
+			href={`/categories/${encodeURIComponent(post.data.category)}/`}
+			class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary)] hover:underline"
+		>
+			<Folder class="h-3.5 w-3.5" />
+			<span>{post.data.category}</span>
+		</a>
+	</div>
+
+	<h1 class="text-2xl font-bold leading-tight text-[var(--text-main)] sm:text-3xl">
+		{post.data.title}
+	</h1>
+
+	<div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--text-muted)]">
+		<span class="inline-flex items-center gap-1.5">
+			<Calendar class="h-3.5 w-3.5 text-[var(--primary)]" />
+			<time datetime={post.data.published.toISOString()}>
+				{ui.publishedAt} {formatDate(post.data.published)}
+			</time>
+		</span>
+		{
+			post.data.updated && (
+				<span class="inline-flex items-center gap-1.5">
+					<RefreshCw class="h-3.5 w-3.5 text-[var(--primary)]" />
+					<time datetime={post.data.updated.toISOString()}>
+						{ui.updatedAt} {formatDate(post.data.updated)}
+					</time>
+				</span>
+			)
+		}
+		<span class="inline-flex items-center gap-1.5">
+			<FileText class="h-3.5 w-3.5 text-[var(--primary)]" />
+			<span>{words} {ui.wordsUnit}</span>
+		</span>
+		<span class="inline-flex items-center gap-1.5">
+			<Clock class="h-3.5 w-3.5 text-[var(--primary)]" />
+			<span>{minutes} {ui.minutesUnit}</span>
+		</span>
+	</div>
+
+	{
+		tags.length > 0 && (
+			<div class="mt-3.5 flex flex-wrap gap-1.5">
+				{tags.map((tag) => (
+					<a
+						href={`/tags/${encodeURIComponent(tag)}/`}
+						class="rounded-md bg-[var(--primary-soft)] px-2 py-0.5 text-xs text-[var(--primary)] transition-colors hover:bg-[var(--primary-soft-hover)]"
+					>
+						#{tag}
+					</a>
+				))}
+			</div>
+		)
+	}
+</header>
