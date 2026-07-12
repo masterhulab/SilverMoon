@@ -1,0 +1,53 @@
+---
+import { ArrowLeft, ArrowRight } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import type { PostEntry } from "@/utils/posts";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	prev: PostEntry | null;
+	next: PostEntry | null;
+}
+
+const { prev, next } = Astro.props;
+---
+
+{
+	(prev || next) && (
+		<nav aria-label="上下篇导航" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+			{prev ? (
+				<a
+					href={`/posts/${prev.id}/`}
+					class="card-base group flex flex-col justify-between p-4 transition-colors hover:border-[var(--primary)]"
+				>
+					<span class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+						<ArrowLeft class="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+						<span>{ui.prevPost}</span>
+					</span>
+					<span class="mt-1.5 line-clamp-1 text-sm font-semibold text-[var(--text-main)] group-hover:text-[var(--primary)]">
+						{prev.data.title}
+					</span>
+				</a>
+			) : (
+				<div class="hidden sm:block" />
+			)}
+
+			{next && (
+				<a
+					href={`/posts/${next.id}/`}
+					class="card-base group flex flex-col items-end justify-between p-4 text-right transition-colors hover:border-[var(--primary)]"
+				>
+					<span class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+						<span>{ui.nextPost}</span>
+						<ArrowRight class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+					</span>
+					<span class="mt-1.5 line-clamp-1 text-sm font-semibold text-[var(--text-main)] group-hover:text-[var(--primary)]">
+						{next.data.title}
+					</span>
+				</a>
+			)}
+		</nav>
+	)
+}

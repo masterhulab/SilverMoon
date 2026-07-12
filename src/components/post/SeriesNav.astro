@@ -1,0 +1,58 @@
+---
+import { Layers } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import type { PostEntry } from "@/utils/posts";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	seriesName: string;
+	seriesPosts: PostEntry[];
+	currentId: string;
+}
+
+const { seriesName, seriesPosts, currentId } = Astro.props;
+---
+
+{
+	seriesPosts.length > 1 && (
+		<section class="mb-6 rounded-xl border border-[var(--border-color)] bg-[var(--primary-soft)] p-4">
+			<div class="mb-2.5 flex items-center justify-between">
+				<a
+					href={`/series/${encodeURIComponent(seriesName)}/`}
+					class="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--primary)] hover:underline"
+				>
+					<Layers class="h-4 w-4" />
+					<span>{ui.seriesPrefix}{seriesName}</span>
+				</a>
+				<span class="font-mono text-xs text-[var(--text-muted)]">
+					{ui.countPrefix}{seriesPosts.length} {ui.seriesCountUnit}
+				</span>
+			</div>
+			<ol class="flex flex-col gap-1 text-xs">
+				{seriesPosts.map((item, index) => {
+					const isCurrent = item.id === currentId;
+					return (
+						<li>
+							<a
+								href={`/posts/${item.id}/`}
+								class:list={[
+									"flex items-center gap-2 rounded-lg px-2.5 py-1.5 transition-colors",
+									isCurrent
+										? "bg-[var(--card-bg-solid)] font-semibold text-[var(--primary)] shadow-2xs"
+										: "text-[var(--text-main)] hover:bg-[var(--card-bg)]",
+								]}
+							>
+								<span class="font-mono text-[11px] text-[var(--text-faint)]">
+									{String(index + 1).padStart(2, "0")}.
+								</span>
+								<span class="truncate">{item.data.title}</span>
+							</a>
+						</li>
+					);
+				})}
+			</ol>
+		</section>
+	)
+}
