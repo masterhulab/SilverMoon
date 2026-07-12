@@ -1,0 +1,119 @@
+---
+import type { MarkdownHeading } from "astro";
+import { List, X } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const cleanText = (t: string) => t.replace(/#+$/, "").trim();
+const tocItems = headings
+	.filter((h) => h.depth >= 1 && h.depth <= 3)
+	.map((h) => ({ ...h, text: cleanText(h.text) }));
+---
+
+{
+	tocItems.length > 0 && (
+		<div class="lg:hidden">
+			<button
+				id="floating-toc-btn"
+				type="button"
+				aria-label={ui.openToc}
+				class="card-base fixed bottom-18 right-5 z-40 flex h-10 w-10 items-center justify-center text-[var(--text-muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+				title={ui.tocTitle}
+			>
+				<List class="h-4 w-4" />
+			</button>
+
+			<div
+				id="floating-toc-backdrop"
+				class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs"
+				aria-hidden="true"
+			/>
+
+			<div
+				id="floating-toc-panel"
+				role="dialog"
+				aria-modal="true"
+				aria-label={ui.tocTitle}
+				class="card-base fixed inset-x-4 bottom-4 z-50 hidden max-h-[65vh] flex-col p-4 shadow-2xl"
+			>
+				<div class="mb-3 flex items-center justify-between border-b border-[var(--border-color)] pb-2">
+					<span class="text-sm font-bold text-[var(--text-main)]">{ui.tocTitle}</span>
+					<button
+						id="floating-toc-close"
+						type="button"
+						aria-label={ui.closeToc}
+						class="rounded-lg p-1 text-[var(--text-muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+					>
+						<X class="h-4 w-4" />
+					</button>
+				</div>
+				<ul class="flex flex-col gap-1 overflow-y-auto text-xs">
+					{tocItems.map((h) => (
+						<li>
+							<a
+								href={`#${h.slug}`}
+								class:list={[
+									"floating-toc-link block truncate rounded-md py-1.5 pr-2 text-[var(--text-main)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
+									h.depth === 1 && "pl-2 font-semibold",
+									h.depth === 2 && "pl-4",
+									h.depth === 3 && "pl-7 text-[var(--text-muted)]",
+								]}
+							>
+								{h.text}
+							</a>
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
+	)
+}
+
+<script>
+	let floatingTocCtrl: AbortController | null = null;
+
+	function setupFloatingToc() {
+		floatingTocCtrl?.abort();
+		floatingTocCtrl = new AbortController();
+		const { signal } = floatingTocCtrl;
+
+		const btn = document.getElementById("floating-toc-btn");
+		const panel = document.getElementById("floating-toc-panel");
+		const backdrop = document.getElementById("floating-toc-backdrop");
+		const closeBtn = document.getElementById("floating-toc-close");
+
+		const setOpen = (open: boolean) => {
+			if (!panel || !backdrop) return;
+			panel.classList.toggle("hidden", !open);
+			panel.classList.toggle("flex", open);
+			backdrop.classList.toggle("hidden", !open);
+		};
+
+		btn?.addEventListener("click", () => setOpen(true), { signal });
+		closeBtn?.addEventListener("click", () => setOpen(false), { signal });
+		backdrop?.addEventListener("click", () => setOpen(false), { signal });
+		document.querySelectorAll(".floating-toc-link").forEach((link) => {
+			link.addEventListener("click", () => setOpen(false), { signal });
+		});
+		document.addEventListener(
+			"keydown",
+			(e) => {
+				if (e.key === "Escape") setOpen(false);
+			},
+			{ signal },
+		);
+	}
+
+	document.addEventListener("astro:page-load", setupFloatingToc);
+	document.addEventListener("astro:before-swap", () => {
+		floatingTocCtrl?.abort();
+		floatingTocCtrl = null;
+	});
+</script>
