@@ -1,0 +1,104 @@
+---
+import { Copy, Scale } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import { formatDate } from "@/utils/date";
+
+const ui = getUi(siteConfig.lang);
+
+export interface Props {
+	title: string;
+	published: Date;
+	url: string;
+}
+
+const { title, published, url } = Astro.props;
+const { enable, name, url: licenseUrl } = siteConfig.license;
+---
+
+{
+	enable && (
+		<section class="mt-8 rounded-xl border border-[var(--border-color)] bg-[var(--primary-soft)] p-4 text-xs">
+			<div class="flex flex-wrap items-center justify-between gap-2">
+				<span class="font-bold text-[var(--text-main)]">{title}</span>
+				<button
+					type="button"
+					data-copy-url={url}
+					data-copy-label={ui.copyLink}
+					data-copied-label={ui.copied}
+					class="copy-permalink-btn inline-flex items-center gap-1 rounded-md bg-[var(--card-bg-solid)] px-2.5 py-1 text-[var(--text-muted)] transition-colors hover:text-[var(--primary)]"
+				>
+					<Copy class="h-3 w-3" />
+					<span>{ui.copyLink}</span>
+				</button>
+			</div>
+
+			<div class="mt-3 grid grid-cols-1 gap-2 text-[var(--text-muted)] sm:grid-cols-3">
+				<div>
+					<span class="block text-[11px] text-[var(--text-faint)]">{ui.author}</span>
+					<span class="font-medium text-[var(--text-main)]">{siteConfig.profile.name}</span>
+				</div>
+				<div>
+					<span class="block text-[11px] text-[var(--text-faint)]">{ui.publishDate}</span>
+					<span class="font-medium text-[var(--text-main)]">{formatDate(published)}</span>
+				</div>
+				<div>
+					<span class="block text-[11px] text-[var(--text-faint)]">{ui.licenseLabel}</span>
+					<a
+						href={licenseUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-1 font-medium text-[var(--primary)] hover:underline"
+					>
+						<Scale class="h-3 w-3" />
+						<span>{name}</span>
+					</a>
+				</div>
+			</div>
+		</section>
+	)
+}
+
+<script>
+	let licenseCtrl: AbortController | null = null;
+	const resetTimers = new WeakMap<HTMLButtonElement, number>();
+
+	function setupCopyPermalink() {
+		licenseCtrl?.abort();
+		licenseCtrl = new AbortController();
+		const { signal } = licenseCtrl;
+
+		document.querySelectorAll<HTMLButtonElement>(".copy-permalink-btn").forEach((btn) => {
+			btn.addEventListener(
+				"click",
+				async () => {
+					const url = btn.dataset.copyUrl;
+					if (!url) return;
+					try {
+						await navigator.clipboard.writeText(url);
+						const label = btn.querySelector("span");
+						if (label) {
+							const prevTimer = resetTimers.get(btn);
+							if (prevTimer) clearTimeout(prevTimer);
+							label.textContent = btn.dataset.copiedLabel || "Copied";
+							const tid = window.setTimeout(() => {
+								label.textContent = btn.dataset.copyLabel || "Copy link";
+								resetTimers.delete(btn);
+							}, 1500);
+							resetTimers.set(btn, tid);
+						}
+					} catch {
+						// Clipboard API may be unavailable in non-HTTPS contexts
+					}
+				},
+				{ signal },
+			);
+		});
+	}
+
+	document.addEventListener("astro:page-load", setupCopyPermalink);
+	document.addEventListener("astro:before-swap", () => {
+		licenseCtrl?.abort();
+		licenseCtrl = null;
+	});
+</script>
