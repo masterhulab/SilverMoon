@@ -1,0 +1,49 @@
+---
+import "photoswipe/style.css";
+---
+
+<script>
+	import PhotoSwipeLightbox from "photoswipe/lightbox";
+
+	let lightbox: PhotoSwipeLightbox | null = null;
+
+	function initPhotoSwipe() {
+		lightbox?.destroy();
+		lightbox = null;
+
+		const imgs = Array.from(document.querySelectorAll<HTMLImageElement>(".prose-tech img"));
+		if (imgs.length === 0) return;
+
+		for (const img of imgs) {
+			if (img.parentElement?.classList.contains("pswp-item")) continue;
+			const wrapper = document.createElement("a");
+			wrapper.href = img.currentSrc || img.src;
+			wrapper.className = "pswp-item block";
+			wrapper.dataset.pswpWidth = String(img.naturalWidth || 1200);
+			wrapper.dataset.pswpHeight = String(img.naturalHeight || 800);
+
+			if (!img.complete) {
+				img.addEventListener("load", () => {
+					wrapper.dataset.pswpWidth = String(img.naturalWidth || 1200);
+					wrapper.dataset.pswpHeight = String(img.naturalHeight || 800);
+				});
+			}
+
+			img.parentNode?.insertBefore(wrapper, img);
+			wrapper.appendChild(img);
+		}
+
+		lightbox = new PhotoSwipeLightbox({
+			gallery: ".prose-tech",
+			children: "a.pswp-item",
+			pswpModule: () => import("photoswipe"),
+		});
+		lightbox.init();
+	}
+
+	document.addEventListener("astro:page-load", initPhotoSwipe);
+	document.addEventListener("astro:before-swap", () => {
+		lightbox?.destroy();
+		lightbox = null;
+	});
+</script>
