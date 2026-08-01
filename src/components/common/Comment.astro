@@ -1,0 +1,152 @@
+---
+import { MessageSquare } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const { provider, waline, twikoo, giscus } = siteConfig.comment;
+const ui = getUi(siteConfig.lang);
+---
+
+{
+	provider !== "none" && (
+		<section class="card-base mt-6 p-5 sm:p-6">
+			<h2 class="mb-4 flex items-center gap-2 text-base font-bold text-[var(--text-main)]">
+				<MessageSquare class="h-4 w-4 text-[var(--primary)]" />
+				<span>{ui.commentsTitle}</span>
+			</h2>
+			<div
+				id="comment-container"
+				data-provider={provider}
+				data-error-text={ui.commentLoadFailed}
+				data-waline={waline ? JSON.stringify(waline) : ""}
+				data-twikoo={twikoo ? JSON.stringify(twikoo) : ""}
+				data-giscus={giscus ? JSON.stringify(giscus) : ""}
+			/>
+		</section>
+	)
+}
+
+<script is:inline>
+	(function () {
+		if (window.__mhCommentBound) return;
+		window.__mhCommentBound = true;
+
+		var walineInstance = null;
+		var mountToken = 0;
+
+		function destroyComments() {
+			++mountToken;
+			if (walineInstance && typeof walineInstance.destroy === "function") {
+				walineInstance.destroy();
+				walineInstance = null;
+			}
+			var el = document.getElementById("comment-container");
+			if (el) el.innerHTML = "";
+		}
+
+		function loadScript(src, id) {
+			return new Promise(function (resolve, reject) {
+				var existing = id ? document.getElementById(id) : null;
+				if (existing) {
+					resolve();
+					return;
+				}
+				var script = document.createElement("script");
+				if (id) script.id = id;
+				script.src = src;
+				script.async = true;
+				script.onload = resolve;
+				script.onerror = reject;
+				document.head.appendChild(script);
+			});
+		}
+
+		function loadStyle(href, id) {
+			if (id && document.getElementById(id)) return;
+			var link = document.createElement("link");
+			if (id) link.id = id;
+			link.rel = "stylesheet";
+			link.href = href;
+			document.head.appendChild(link);
+		}
+
+		async function initComments() {
+			var container = document.getElementById("comment-container");
+			if (!container) return;
+			destroyComments();
+			var token = ++mountToken;
+
+			var provider = container.dataset.provider;
+			try {
+				if (provider === "waline" && container.dataset.waline) {
+					var cfg = JSON.parse(container.dataset.waline);
+					loadStyle("https://unpkg.com/@waline/client@3/dist/waline.css", "waline-css");
+					var mod = await import("https://unpkg.com/@waline/client@3/dist/waline.js");
+					if (token !== mountToken || !document.body.contains(container)) return;
+					walineInstance = mod.init({
+						el: "#comment-container",
+						serverURL: cfg.serverURL,
+						lang: cfg.lang || "zh-CN",
+						dark: "html.dark",
+						path: window.location.pathname,
+					});
+				} else if (provider === "twikoo" && container.dataset.twikoo) {
+					var tCfg = JSON.parse(container.dataset.twikoo);
+					await loadScript(
+						"https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js",
+						"twikoo-js",
+					);
+					if (token !== mountToken || !document.body.contains(container)) return;
+					if (window.twikoo) {
+						window.twikoo.init({
+							envId: tCfg.envId,
+							el: "#comment-container",
+							lang: tCfg.lang || "zh-CN",
+						});
+					}
+				} else if (provider === "giscus" && container.dataset.giscus) {
+					var gCfg = JSON.parse(container.dataset.giscus);
+					var isDark = document.documentElement.classList.contains("dark");
+					var script = document.createElement("script");
+					script.src = "https://giscus.app/client.js";
+					script.setAttribute("data-repo", gCfg.repo);
+					script.setAttribute("data-repo-id", gCfg.repoId);
+					script.setAttribute("data-category", gCfg.category);
+					script.setAttribute("data-category-id", gCfg.categoryId);
+					script.setAttribute("data-mapping", gCfg.mapping || "pathname");
+					script.setAttribute("data-lang", gCfg.lang || "zh-CN");
+					script.setAttribute("data-theme", isDark ? "dark" : "light");
+					script.setAttribute("crossorigin", "anonymous");
+					script.async = true;
+					container.appendChild(script);
+				}
+			} catch (err) {
+				if (token !== mountToken || !document.body.contains(container)) return;
+				var p = document.createElement("p");
+				p.className = "text-xs text-[var(--text-muted)]";
+				p.textContent = container.dataset.errorText || "Failed to load comments.";
+				container.innerHTML = "";
+				container.appendChild(p);
+				console.warn("Comment init failed:", err);
+			}
+		}
+
+		window.addEventListener("mh:theme-change", function (e) {
+			var container = document.getElementById("comment-container");
+			if (!container || container.dataset.provider !== "giscus") return;
+			var iframe = container.querySelector("iframe.giscus-frame");
+			if (!iframe || !iframe.contentWindow) return;
+			var isDark =
+				e.detail && typeof e.detail.isDark === "boolean"
+					? e.detail.isDark
+					: document.documentElement.classList.contains("dark");
+			iframe.contentWindow.postMessage(
+				{ giscus: { setConfig: { theme: isDark ? "dark" : "light" } } },
+				"https://giscus.app",
+			);
+		});
+
+		document.addEventListener("astro:page-load", initComments);
+		document.addEventListener("astro:before-swap", destroyComments);
+	})();
+</script>
