@@ -1,0 +1,98 @@
+---
+import type { MarkdownHeading } from "astro";
+import "katex/dist/katex.min.css";
+import "@/styles/prose.css";
+import Comment from "@/components/common/Comment.astro";
+import PostFooterExtra from "@/components/custom/PostFooterExtra.astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import FloatingTOC from "@/components/post/FloatingTOC.astro";
+import LicenseCard from "@/components/post/LicenseCard.astro";
+import MermaidInit from "@/components/post/MermaidInit.astro";
+import PhotoSwipeInit from "@/components/post/PhotoSwipeInit.astro";
+import PostMeta from "@/components/post/PostMeta.astro";
+import PostNav from "@/components/post/PostNav.astro";
+import SeriesNav from "@/components/post/SeriesNav.astro";
+import TableOfContents from "@/components/post/TableOfContents.astro";
+import { siteConfig } from "@/config/site";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getPostCover, getPostTags, type PostEntry } from "@/utils/posts";
+
+export interface Props {
+	post: PostEntry;
+	headings: MarkdownHeading[];
+	minutes: number;
+	words: number;
+	prev: PostEntry | null;
+	next: PostEntry | null;
+	seriesPosts: PostEntry[];
+}
+
+const { post, headings, minutes, words, prev, next, seriesPosts } = Astro.props;
+const cover = getPostCover(post);
+const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl).toString();
+---
+
+<BaseLayout
+	title={post.data.title}
+	description={post.data.description}
+	image={cover || undefined}
+	bannerTitle={post.data.title}
+	bannerSubtitle={post.data.category}
+	article={{
+		publishedTime: post.data.published,
+		modifiedTime: post.data.updated,
+		tags: getPostTags(post),
+		category: post.data.category,
+	}}
+>
+	<MainGridLayout>
+		<Sidebar slot="sidebar">
+			<TableOfContents headings={headings} />
+		</Sidebar>
+
+		<article class="card-base overflow-hidden p-5 sm:p-8" data-pagefind-body>
+			{
+				cover && (
+					<div class="mb-6 overflow-hidden rounded-xl border border-[var(--border-color)]">
+						<img
+							src={cover}
+							alt={post.data.title}
+							class="max-h-80 w-full object-cover"
+						/>
+					</div>
+				)
+			}
+
+			<PostMeta post={post} minutes={minutes} words={words} />
+
+			{
+				post.data.series && (
+					<SeriesNav
+						seriesName={post.data.series}
+						seriesPosts={seriesPosts}
+						currentId={post.id}
+					/>
+				)
+			}
+
+			<div class="prose-tech">
+				<slot />
+			</div>
+
+			<LicenseCard
+				title={post.data.title}
+				published={post.data.published}
+				url={permalink}
+			/>
+		</article>
+
+		<PostFooterExtra />
+		<PostNav prev={prev} next={next} />
+		<Comment />
+	</MainGridLayout>
+
+	<FloatingTOC headings={headings} />
+	<PhotoSwipeInit />
+	<MermaidInit />
+</BaseLayout>
