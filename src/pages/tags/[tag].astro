@@ -1,0 +1,37 @@
+---
+import Sidebar from "@/components/layout/Sidebar.astro";
+import PostCard from "@/components/post/PostCard.astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getPostTags, getPublishedPosts, getTagCounts } from "@/utils/posts";
+
+export async function getStaticPaths() {
+	const posts = await getPublishedPosts();
+	const tags = getTagCounts(posts);
+	return tags.map((t) => ({
+		params: { tag: t.name },
+		props: {
+			tagName: t.name,
+			posts: posts.filter((p) => getPostTags(p).includes(t.name)),
+		},
+	}));
+}
+
+const { tagName, posts } = Astro.props;
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout
+	title={`${ui.tagTitlePrefix}#${tagName}`}
+	bannerTitle={`#${tagName}`}
+	bannerSubtitle={`${ui.countPrefix}${posts.length}${ui.countSuffix}`}
+>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+		<div class="flex flex-col gap-5">
+			{posts.map((post) => <PostCard post={post} />)}
+		</div>
+	</MainGridLayout>
+</BaseLayout>
