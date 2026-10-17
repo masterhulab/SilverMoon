@@ -1,0 +1,54 @@
+---
+import { Layers } from "lucide-astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getPublishedPosts, getSeriesList } from "@/utils/posts";
+
+const posts = await getPublishedPosts();
+const seriesList = getSeriesList(posts);
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout
+	title={ui.seriesPageTitle}
+	bannerTitle={ui.seriesPageTitle}
+	bannerSubtitle={ui.seriesPageSubtitle}
+>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+		<section class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+			{
+				seriesList.length === 0 ? (
+					<div class="card-base col-span-full p-8 text-center text-sm text-[var(--text-muted)]">
+						{ui.seriesEmpty}
+					</div>
+				) : (
+					seriesList.map((series) => (
+						<a
+							href={`/series/${encodeURIComponent(series.name)}/`}
+							class="card-base group flex items-center justify-between p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--primary)]"
+						>
+							<div class="flex items-center gap-3">
+								<div class="btn-soft flex h-10 w-10 items-center justify-center">
+									<Layers class="h-5 w-5" />
+								</div>
+								<div>
+									<h2 class="text-base font-bold text-[var(--text-main)] group-hover:text-[var(--primary)]">
+										{series.name}
+									</h2>
+									<p class="text-xs text-[var(--text-muted)]">{ui.seriesViewChapters}</p>
+								</div>
+							</div>
+							<span class="rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-mono text-xs text-[var(--primary)]">
+								{series.count} {ui.seriesCountUnit}
+							</span>
+						</a>
+					))
+				)
+			}
+		</section>
+	</MainGridLayout>
+</BaseLayout>
