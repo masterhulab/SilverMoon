@@ -12,6 +12,7 @@ import HeadMeta from "@/components/layout/HeadMeta.astro";
 import ThemeInitScript from "@/components/layout/ThemeInitScript.astro";
 import MobileDrawer from "@/components/navbar/MobileDrawer.astro";
 import Navbar from "@/components/navbar/Navbar.astro";
+import SearchModal from "@/components/widgets/SearchModal.astro";
 import { siteConfig } from "@/config/site";
 
 export interface Props {
@@ -62,5 +63,6 @@ const {
 		</main>
 		<Footer />
 		<BackToTop />
+		<SearchModal />
 	</body>
 </html>

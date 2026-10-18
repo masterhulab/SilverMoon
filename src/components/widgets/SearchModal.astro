@@ -1,0 +1,260 @@
+---
+import { Search, X } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const ui = getUi(siteConfig.lang);
+---
+
+<div
+	id="search-modal-backdrop"
+	class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs"
+	aria-hidden="true"
+>
+</div>
+
+<div
+	id="search-modal"
+	role="dialog"
+	aria-modal="true"
+	aria-label={ui.searchAria}
+	data-hint={ui.searchModalHint}
+	data-loading={ui.searchLoading}
+	data-empty={ui.searchNoResult}
+	data-dev-hint={ui.searchDevHint}
+	class="fixed inset-x-4 top-20 z-50 mx-auto hidden max-w-2xl flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg-solid)] shadow-2xl"
+>
+	<div class="flex items-center gap-3 border-b border-[var(--border-color)] px-4 py-3">
+		<Search class="h-4 w-4 shrink-0 text-[var(--primary)]" />
+		<input
+			id="search-modal-input"
+			type="search"
+			placeholder={ui.searchModalPlaceholder}
+			autocomplete="off"
+			class="w-full bg-transparent text-sm text-[var(--text-main)] placeholder-[var(--text-faint)] outline-none"
+		/>
+		<button
+			id="search-modal-close"
+			type="button"
+			aria-label={ui.closeMenu}
+			class="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+		>
+			<X class="h-4 w-4" />
+		</button>
+	</div>
+
+	<div id="search-modal-results" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
+		<p class="py-8 text-center text-xs text-[var(--text-faint)]">
+			{ui.searchModalHint}
+		</p>
+	</div>
+</div>
+
+<script is:inline>
+	(function () {
+		if (window.__mhSearchModalBound) return;
+		window.__mhSearchModalBound = true;
+
+		var pagefindApi = null;
+		var debounceTimer = null;
+		var modalCtrl = null;
+		var searchSeq = 0;
+
+		function escapeHtml(str) {
+			return String(str)
+				.replace(/&/g, "&amp;")
+				.replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;")
+				.replace(/"/g, "&quot;")
+				.replace(/'/g, "&#39;");
+		}
+
+		async function ensurePagefind() {
+			if (pagefindApi) return pagefindApi;
+			try {
+				var pf = await import("/pagefind/pagefind.js");
+				await pf.init();
+				pagefindApi = pf;
+				return pf;
+			} catch {
+				return null;
+			}
+		}
+
+		function setModalOpen(open) {
+			var modal = document.getElementById("search-modal");
+			var backdrop = document.getElementById("search-modal-backdrop");
+			var input = document.getElementById("search-modal-input");
+			if (!modal || !backdrop) return;
+			modal.classList.toggle("hidden", !open);
+			modal.classList.toggle("flex", open);
+			backdrop.classList.toggle("hidden", !open);
+			if (open && input) {
+				setTimeout(function () {
+					input.focus();
+				}, 20);
+			}
+		}
+
+		async function runSearch(query) {
+			var container = document.getElementById("search-modal-results");
+			var modal = document.getElementById("search-modal");
+			if (!container || !modal) return;
+			var hintText = modal.dataset.hint || "";
+			var loadingText = modal.dataset.loading || "...";
+			var emptyText = modal.dataset.empty || "";
+			var devHintText = modal.dataset.devHint || "";
+			var seq = ++searchSeq;
+			var trimmed = query.trim();
+			if (!trimmed) {
+				container.innerHTML =
+					'<p class="py-8 text-center text-xs text-[var(--text-faint)]">' +
+					escapeHtml(hintText) +
+					"</p>";
+				return;
+			}
+
+			var pf = await ensurePagefind();
+			if (seq !== searchSeq) return;
+			if (!pf) {
+				container.innerHTML =
+					'<p class="py-8 text-center text-xs text-[var(--text-muted)]">' +
+					escapeHtml(devHintText) +
+					"</p>";
+				return;
+			}
+
+			container.innerHTML =
+				'<p class="py-6 text-center text-xs text-[var(--text-muted)]">' +
+				escapeHtml(loadingText) +
+				"</p>";
+
+			var res = await pf.search(trimmed);
+			if (seq !== searchSeq) return;
+			if (!res.results || res.results.length === 0) {
+				container.innerHTML =
+					'<p class="py-8 text-center text-xs text-[var(--text-muted)]">' +
+					escapeHtml(emptyText) +
+					"</p>";
+				return;
+			}
+
+			var topItems = await Promise.all(
+				res.results.slice(0, 8).map(function (r) {
+					return r.data();
+				}),
+			);
+			if (seq !== searchSeq) return;
+
+			container.innerHTML = topItems
+				.map(function (item) {
+					var title = escapeHtml((item.meta && item.meta.title) || item.url);
+					var href = escapeHtml(item.url);
+					return (
+						'<a href="' +
+						href +
+						'" class="search-result-link block rounded-xl p-3 transition-colors hover:bg-[var(--primary-soft)]">' +
+						'<div class="font-semibold text-[var(--text-main)]">' +
+						title +
+						"</div>" +
+						'<div class="mt-1 line-clamp-2 text-xs text-[var(--text-muted)]">' +
+						item.excerpt +
+						"</div></a>"
+					);
+				})
+				.join("");
+
+			container.querySelectorAll(".search-result-link").forEach(function (el) {
+				el.addEventListener("click", function () {
+					setModalOpen(false);
+				});
+			});
+		}
+
+		function bindSearchEvents() {
+			if (modalCtrl) modalCtrl.abort();
+			modalCtrl = new AbortController();
+			var signal = modalCtrl.signal;
+
+			var trigger = document.getElementById("search-trigger-btn");
+			var closeBtn = document.getElementById("search-modal-close");
+			var backdrop = document.getElementById("search-modal-backdrop");
+			var input = document.getElementById("search-modal-input");
+
+			trigger &&
+				trigger.addEventListener(
+					"click",
+					function () {
+						setModalOpen(true);
+					},
+					{ signal: signal },
+				);
+			closeBtn &&
+				closeBtn.addEventListener(
+					"click",
+					function () {
+						setModalOpen(false);
+					},
+					{ signal: signal },
+				);
+			backdrop &&
+				backdrop.addEventListener(
+					"click",
+					function () {
+						setModalOpen(false);
+					},
+					{ signal: signal },
+				);
+			input &&
+				input.addEventListener(
+					"input",
+					function (e) {
+						clearTimeout(debounceTimer);
+						debounceTimer = setTimeout(function () {
+							runSearch(e.target.value);
+						}, 160);
+					},
+					{ signal: signal },
+				);
+			input &&
+				input.addEventListener(
+					"keydown",
+					function (e) {
+						if (e.key !== "Enter") return;
+						var firstLink = document.querySelector("#search-modal-results .search-result-link");
+						if (firstLink) {
+							e.preventDefault();
+							setModalOpen(false);
+							firstLink.click();
+							return;
+						}
+						var q = input.value.trim();
+						if (q) {
+							e.preventDefault();
+							setModalOpen(false);
+							window.location.href = "/search/?q=" + encodeURIComponent(q);
+						}
+					},
+					{ signal: signal },
+				);
+		}
+
+		document.addEventListener("keydown", function (e) {
+			if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				setModalOpen(true);
+			} else if (e.key === "Escape") {
+				setModalOpen(false);
+			}
+		});
+
+		document.addEventListener("astro:page-load", bindSearchEvents);
+		document.addEventListener("astro:before-swap", function () {
+			setModalOpen(false);
+			if (modalCtrl) {
+				modalCtrl.abort();
+				modalCtrl = null;
+			}
+		});
+	})();
+</script>
