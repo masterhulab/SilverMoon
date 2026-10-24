@@ -1,0 +1,252 @@
+---
+import { Search } from "lucide-astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+import { getCategoryCounts, getPublishedPosts, getSeriesList } from "@/utils/posts";
+
+const posts = await getPublishedPosts();
+const categories = getCategoryCounts(posts);
+const seriesList = getSeriesList(posts);
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout
+	title={ui.searchPageTitle}
+	bannerTitle={ui.searchPageTitle}
+	bannerSubtitle={ui.searchPageSubtitle}
+>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+
+		<section class="card-base p-5 sm:p-8">
+			<div class="flex items-center gap-3 rounded-xl border border-[var(--border-color)] bg-[var(--page-bg)] px-4 py-3 focus-within:border-[var(--primary)]">
+				<Search class="h-4 w-4 shrink-0 text-[var(--primary)]" />
+				<input
+					id="page-search-input"
+					type="search"
+					placeholder={ui.searchPagePlaceholder}
+					autocomplete="off"
+					class="w-full bg-transparent text-sm text-[var(--text-main)] placeholder-[var(--text-faint)] outline-none"
+				/>
+			</div>
+
+			<div class="mt-4 flex flex-wrap gap-1.5 text-xs">
+				<span class="py-1 text-[var(--text-faint)]">{ui.searchQuickFilter}</span>
+				{
+					seriesList.map((s) => (
+						<button
+							type="button"
+							data-quick-query={s.name}
+							class="quick-search-chip btn-soft px-2.5 py-1"
+						>
+							{s.name}
+						</button>
+					))
+				}
+				{
+					categories.map((c) => (
+						<button
+							type="button"
+							data-quick-query={c.name}
+							class="quick-search-chip btn-soft px-2.5 py-1"
+						>
+							{c.name}
+						</button>
+					))
+				}
+			</div>
+
+			<div
+				id="page-search-results"
+				data-hint={ui.searchPageHint}
+				data-loading={ui.searchLoading}
+				data-empty={ui.searchNoResult}
+				data-dev-hint={ui.searchDevHint}
+				data-found-prefix={ui.searchFoundPrefix}
+				data-found-suffix={ui.searchFoundSuffix}
+				class="mt-6 flex flex-col gap-3"
+			>
+				<p class="py-8 text-center text-xs text-[var(--text-faint)]">
+					{ui.searchPageHint}
+				</p>
+			</div>
+		</section>
+	</MainGridLayout>
+</BaseLayout>
+
+<script is:inline>
+	(function () {
+		if (window.__mhSearchPageBound) return;
+		window.__mhSearchPageBound = true;
+
+		var pfApi = null;
+		var timer = null;
+		var pageCtrl = null;
+		var searchSeq = 0;
+
+		function escapeHtml(str) {
+			return String(str)
+				.replace(/&/g, "&amp;")
+				.replace(/</g, "&lt;")
+				.replace(/>/g, "&gt;")
+				.replace(/"/g, "&quot;")
+				.replace(/'/g, "&#39;");
+		}
+
+		function syncQueryUrl(q) {
+			var url = new URL(window.location.href);
+			if (q) {
+				url.searchParams.set("q", q);
+			} else {
+				url.searchParams.delete("q");
+			}
+			window.history.replaceState(null, "", url.toString());
+		}
+
+		async function getPf() {
+			if (pfApi) return pfApi;
+			try {
+				var mod = await import("/pagefind/pagefind.js");
+				await mod.init();
+				pfApi = mod;
+				return mod;
+			} catch {
+				return null;
+			}
+		}
+
+		async function doSearch(q, updateUrl) {
+			var box = document.getElementById("page-search-results");
+			if (!box) return;
+			var hintText = box.dataset.hint || "";
+			var loadingText = box.dataset.loading || "...";
+			var emptyText = box.dataset.empty || "";
+			var devHintText = box.dataset.devHint || "";
+			var foundPrefix = box.dataset.foundPrefix || "";
+			var foundSuffix = box.dataset.foundSuffix || "";
+
+			var seq = ++searchSeq;
+			var trimmed = q.trim();
+			if (updateUrl) syncQueryUrl(trimmed);
+
+			if (!trimmed) {
+				box.innerHTML =
+					'<p class="py-8 text-center text-xs text-[var(--text-faint)]">' +
+					escapeHtml(hintText) +
+					"</p>";
+				return;
+			}
+
+			var pf = await getPf();
+			if (seq !== searchSeq) return;
+			if (!pf) {
+				box.innerHTML =
+					'<p class="py-8 text-center text-xs text-[var(--text-muted)]">' +
+					escapeHtml(devHintText) +
+					"</p>";
+				return;
+			}
+
+			box.innerHTML =
+				'<p class="py-6 text-center text-xs text-[var(--text-muted)]">' +
+				escapeHtml(loadingText) +
+				"</p>";
+
+			var res = await pf.search(trimmed);
+			if (seq !== searchSeq) return;
+			if (!res.results || res.results.length === 0) {
+				box.innerHTML =
+					'<p class="py-8 text-center text-xs text-[var(--text-muted)]">' +
+					escapeHtml(emptyText) +
+					"</p>";
+				return;
+			}
+
+			var items = await Promise.all(
+				res.results.slice(0, 20).map(function (r) {
+					return r.data();
+				}),
+			);
+			if (seq !== searchSeq) return;
+
+			var countBanner =
+				'<p class="text-xs text-[var(--text-muted)]">' +
+				escapeHtml(foundPrefix) +
+				'<span class="font-mono font-semibold text-[var(--primary)]">' +
+				res.results.length +
+				"</span>" +
+				escapeHtml(foundSuffix) +
+				"</p>";
+
+			box.innerHTML =
+				countBanner +
+				items
+					.map(function (item) {
+						var title = escapeHtml((item.meta && item.meta.title) || item.url);
+						var href = escapeHtml(item.url);
+						return (
+							'<a href="' +
+							href +
+							'" class="block rounded-xl border border-[var(--border-color)] bg-[var(--page-bg)] p-4 transition-colors hover:border-[var(--primary)]">' +
+							'<div class="font-bold text-[var(--text-main)]">' +
+							title +
+							"</div>" +
+							'<div class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">' +
+							item.excerpt +
+							"</div></a>"
+						);
+					})
+					.join("");
+		}
+
+		function initPageSearch() {
+			if (pageCtrl) pageCtrl.abort();
+			pageCtrl = new AbortController();
+			var signal = pageCtrl.signal;
+
+			var input = document.getElementById("page-search-input");
+			if (!input) return;
+
+			var params = new URLSearchParams(window.location.search);
+			var initialQ = params.get("q");
+			if (initialQ) {
+				input.value = initialQ;
+				doSearch(initialQ, false);
+			}
+
+			input.addEventListener(
+				"input",
+				function (e) {
+					clearTimeout(timer);
+					timer = setTimeout(function () {
+						doSearch(e.target.value, true);
+					}, 160);
+				},
+				{ signal: signal },
+			);
+
+			document.querySelectorAll(".quick-search-chip").forEach(function (chip) {
+				chip.addEventListener(
+					"click",
+					function () {
+						var q = chip.getAttribute("data-quick-query") || "";
+						input.value = q;
+						doSearch(q, true);
+					},
+					{ signal: signal },
+				);
+			});
+		}
+
+		document.addEventListener("astro:page-load", initPageSearch);
+		document.addEventListener("astro:before-swap", function () {
+			if (pageCtrl) {
+				pageCtrl.abort();
+				pageCtrl = null;
+			}
+		});
+	})();
+</script>
