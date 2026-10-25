@@ -1,0 +1,50 @@
+---
+import { ExternalLink } from "lucide-astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import { friends } from "@/config/friends";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout title={ui.friendsTitle} bannerTitle={ui.friendsTitle} bannerSubtitle={ui.friendsSubtitle}>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+
+		<section class="card-base p-5 sm:p-8">
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+				{
+					friends.map((friend) => (
+						<a
+							href={friend.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="group flex items-center gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--page-bg)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--primary)]"
+						>
+							<img
+								src={friend.avatar}
+								alt={friend.name}
+								width="48"
+								height="48"
+								loading="lazy"
+								class="h-12 w-12 shrink-0 rounded-full border border-[var(--border-color)] object-cover"
+							/>
+							<div class="min-w-0 flex-1">
+								<div class="flex items-center gap-1.5 font-bold text-[var(--text-main)] group-hover:text-[var(--primary)]">
+									<span class="truncate">{friend.name}</span>
+									<ExternalLink class="h-3.5 w-3.5 shrink-0 opacity-60" />
+								</div>
+								<p class="mt-0.5 line-clamp-2 text-xs text-[var(--text-muted)]">
+									{friend.description}
+								</p>
+							</div>
+						</a>
+					))
+				}
+			</div>
+		</section>
+	</MainGridLayout>
+</BaseLayout>

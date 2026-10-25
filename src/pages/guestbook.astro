@@ -1,0 +1,28 @@
+---
+import Comment from "@/components/common/Comment.astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout
+	title={ui.guestbookTitle}
+	bannerTitle={ui.guestbookTitle}
+	bannerSubtitle={ui.guestbookSubtitle}
+>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+
+		<section class="card-base p-5 sm:p-8">
+			<p class="text-sm leading-relaxed text-[var(--text-muted)]">
+				如果你对 OpenBMC、Linux 驱动、U-Boot 或 UEFI 相关文章有疑问，或者希望交换友链，欢迎在下方留言。
+			</p>
+		</section>
+
+		<Comment />
+	</MainGridLayout>
+</BaseLayout>

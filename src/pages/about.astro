@@ -1,0 +1,40 @@
+---
+import "@/styles/prose.css";
+import Comment from "@/components/common/Comment.astro";
+import Sidebar from "@/components/layout/Sidebar.astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import MainGridLayout from "@/layouts/MainGridLayout.astro";
+
+const ui = getUi(siteConfig.lang);
+---
+
+<BaseLayout title={ui.aboutTitle} bannerTitle={ui.aboutTitle} bannerSubtitle={siteConfig.subtitle}>
+	<MainGridLayout>
+		<Sidebar slot="sidebar" />
+
+		<article class="card-base p-5 sm:p-8">
+			<div class="prose-tech">
+				<h2>关于作者</h2>
+				<p>
+					这里是 <strong>{siteConfig.profile.name}</strong> 的个人技术博客，主要记录嵌入式系统与底层固件研发过程中的实践与排查笔记。
+				</p>
+
+				<h2>关注方向</h2>
+				<ul>
+					<li><strong>OpenBMC</strong>：Yocto/BitBake 配方开发、D-Bus 接口、Entity-Manager、Phosphor 服务与 WebUI 定制。</li>
+					<li><strong>Linux 内核与驱动</strong>：Device Tree 编写与调试、I2C/SPI/GPIO/PWM/hwmon 子系统与板级 bring-up。</li>
+					<li><strong>Bootloader 与固件</strong>：U-Boot 移植、UEFI / EDK2 引导流程与硬件初始化。</li>
+				</ul>
+
+				<h2>站点技术栈</h2>
+				<p>
+					本站基于 <code>Astro 5</code>、<code>Tailwind CSS v4</code>、<code>Expressive Code</code> 与 <code>Pagefind</code> 构建，托管于 Cloudflare Pages。
+				</p>
+			</div>
+		</article>
+
+		<Comment />
+	</MainGridLayout>
+</BaseLayout>
