@@ -3,7 +3,25 @@
   "type": "module",
   "version": "1.0.0",
   "license": "MIT",
-  "description": "Silvermoon - A clean, fast Astro 5 technical blog theme",
+  "description": "SilverMoon - A fast, clean Astro 5 technical blog theme for embedded & systems engineering.",
+  "author": "Masterhu <https://github.com/masterhulab>",
+  "homepage": "https://github.com/masterhulab/SilverMoon#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masterhulab/SilverMoon.git"
+  },
+  "bugs": {
+    "url": "https://github.com/masterhulab/SilverMoon/issues"
+  },
+  "keywords": [
+    "astro",
+    "astro-theme",
+    "blog-theme",
+    "tailwindcss",
+    "pagefind",
+    "openbmc",
+    "embedded"
+  ],
   "private": true,
   "scripts": {
     "dev": "astro dev",
