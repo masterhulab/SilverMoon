@@ -13,13 +13,24 @@ const yearText =
 		<p>
 			&copy; {yearText} {siteConfig.profile.name}. All rights reserved.
 		</p>
-		<div class="flex items-center gap-4">
+		<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
 			<a href="/rss.xml" class="transition-colors hover:text-[var(--primary)]">
 				RSS
 			</a>
 			<a href="/sitemap-index.xml" class="transition-colors hover:text-[var(--primary)]">
 				Sitemap
 			</a>
+			<span>
+				Theme{" "}
+				<a
+					href="https://github.com/masterhulab/SilverMoon"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="font-medium text-[var(--text-main)] transition-colors hover:text-[var(--primary)]"
+				>
+					SilverMoon
+				</a>
+			</span>
 			<span>Powered by Astro</span>
 		</div>
 	</div>

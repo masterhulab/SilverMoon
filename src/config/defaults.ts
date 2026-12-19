@@ -1,11 +1,11 @@
 import type { DeepPartial, SiteConfig } from "@/types/config";
 
 export const defaultSiteConfig: SiteConfig = {
-	title: "Silvermoon",
+	title: "SilverMoon",
 	subtitle: "Technical Notes & Engineering",
 	description:
 		"A clean, fast Astro 5 technical blog theme tailored for systems, firmware, and engineering notes.",
-	keywords: ["Astro", "Silvermoon", "Technical Blog", "Engineering"],
+	keywords: ["Astro", "SilverMoon", "Technical Blog", "Engineering"],
 	siteUrl: "https://example.com",
 	lang: "zh-CN",
 	startYear: 2026,
@@ -23,7 +23,7 @@ export const defaultSiteConfig: SiteConfig = {
 		waves: true,
 	},
 	profile: {
-		name: "Silvermoon",
+		name: "SilverMoon",
 		avatar: "/assets/images/avatar.gif",
 		bio: "Systems & Firmware Engineering Notes.",
 		location: "",
