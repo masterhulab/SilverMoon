@@ -1,0 +1,55 @@
+---
+---
+
+<div
+	id="reading-progress-wrap"
+	aria-hidden="true"
+	class="pointer-events-none fixed left-0 right-0 top-14 z-30 h-[2.5px] bg-transparent"
+>
+	<div
+		id="reading-progress-bar"
+		class="h-full w-full origin-left bg-[var(--primary)] transition-transform duration-75"
+		style="transform: scaleX(0);"
+	/>
+</div>
+
+<script>
+	let progressCtrl: AbortController | null = null;
+
+	function setupReadingProgress() {
+		progressCtrl?.abort();
+		progressCtrl = new AbortController();
+		const { signal } = progressCtrl;
+
+		const bar = document.getElementById("reading-progress-bar");
+		const article = document.querySelector<HTMLElement>("article[data-pagefind-body]");
+		if (!bar || !article) return;
+
+		let ticking = false;
+		const update = () => {
+			ticking = false;
+			const rect = article.getBoundingClientRect();
+			const start = window.scrollY + rect.top - 100;
+			const total = Math.max(1, article.offsetHeight - window.innerHeight * 0.65);
+			const ratio = Math.min(1, Math.max(0, (window.scrollY - start) / total));
+			bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+		};
+
+		const onScroll = () => {
+			if (!ticking) {
+				ticking = true;
+				window.requestAnimationFrame(update);
+			}
+		};
+
+		update();
+		window.addEventListener("scroll", onScroll, { passive: true, signal });
+		window.addEventListener("resize", onScroll, { passive: true, signal });
+	}
+
+	document.addEventListener("astro:page-load", setupReadingProgress);
+	document.addEventListener("astro:before-swap", () => {
+		progressCtrl?.abort();
+		progressCtrl = null;
+	});
+</script>

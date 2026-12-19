@@ -11,6 +11,7 @@ import MermaidInit from "@/components/post/MermaidInit.astro";
 import PhotoSwipeInit from "@/components/post/PhotoSwipeInit.astro";
 import PostMeta from "@/components/post/PostMeta.astro";
 import PostNav from "@/components/post/PostNav.astro";
+import ReadingProgress from "@/components/post/ReadingProgress.astro";
 import SeriesNav from "@/components/post/SeriesNav.astro";
 import TableOfContents from "@/components/post/TableOfContents.astro";
 import { siteConfig } from "@/config/site";
@@ -38,7 +39,7 @@ const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl
 	description={post.data.description}
 	image={cover || undefined}
 	bannerTitle={post.data.title}
-	bannerSubtitle={post.data.category}
+	bannerSubtitle={post.data.series ? `${post.data.series} · ${post.data.category}` : post.data.category}
 	article={{
 		publishedTime: post.data.published,
 		modifiedTime: post.data.updated,
@@ -92,6 +93,7 @@ const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl
 		<Comment />
 	</MainGridLayout>
 
+	<ReadingProgress />
 	<FloatingTOC headings={headings} />
 	<PhotoSwipeInit />
 	<MermaidInit />

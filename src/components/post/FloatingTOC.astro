@@ -24,7 +24,7 @@ const tocItems = headings
 				id="floating-toc-btn"
 				type="button"
 				aria-label={ui.openToc}
-				class="card-base fixed bottom-18 right-5 z-40 flex h-10 w-10 items-center justify-center text-[var(--text-muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
+				class="card-base fixed bottom-18 right-5 z-40 flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:border-[var(--primary)] hover:text-[var(--primary)]"
 				title={ui.tocTitle}
 			>
 				<List class="h-4 w-4" />
@@ -54,14 +54,15 @@ const tocItems = headings
 						<X class="h-4 w-4" />
 					</button>
 				</div>
-				<ul class="flex flex-col gap-1 overflow-y-auto text-xs">
+				<ul class="flex flex-col gap-0.5 overflow-y-auto text-xs">
 					{tocItems.map((h) => (
 						<li>
 							<a
 								href={`#${h.slug}`}
+								data-floating-toc-link={h.slug}
 								class:list={[
-									"floating-toc-link block truncate rounded-md py-1.5 pr-2 text-[var(--text-main)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
-									h.depth === 1 && "pl-2 font-semibold",
+									"floating-toc-link block truncate rounded-r-md border-l-2 border-transparent py-1.5 pr-2 text-[var(--text-main)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
+									h.depth === 1 && "pl-2.5 font-semibold",
 									h.depth === 2 && "pl-4",
 									h.depth === 3 && "pl-7 text-[var(--text-muted)]",
 								]}
@@ -88,20 +89,50 @@ const tocItems = headings
 		const panel = document.getElementById("floating-toc-panel");
 		const backdrop = document.getElementById("floating-toc-backdrop");
 		const closeBtn = document.getElementById("floating-toc-close");
+		const links = Array.from(
+			document.querySelectorAll<HTMLAnchorElement>("[data-floating-toc-link]"),
+		);
+
+		const syncActive = (slug: string) => {
+			for (const link of links) {
+				const active = link.dataset.floatingTocLink === slug;
+				link.classList.toggle("bg-[var(--primary-soft)]", active);
+				link.classList.toggle("border-[var(--primary)]", active);
+				link.classList.toggle("border-transparent", !active);
+				link.classList.toggle("text-[var(--primary)]", active);
+				link.classList.toggle("font-semibold", active);
+			}
+		};
 
 		const setOpen = (open: boolean) => {
 			if (!panel || !backdrop) return;
 			panel.classList.toggle("hidden", !open);
 			panel.classList.toggle("flex", open);
 			backdrop.classList.toggle("hidden", !open);
+			if (open) {
+				const activeDesktop = document.querySelector<HTMLAnchorElement>(
+					"[data-toc-link].border-\\[var\\(--primary\\)\\]",
+				);
+				const slug = activeDesktop?.dataset.tocLink;
+				if (slug) syncActive(slug);
+			}
 		};
+
+		window.addEventListener(
+			"mh:toc-active",
+			(e) => {
+				const slug = (e as CustomEvent<{ slug?: string }>).detail?.slug;
+				if (slug) syncActive(slug);
+			},
+			{ signal },
+		);
 
 		btn?.addEventListener("click", () => setOpen(true), { signal });
 		closeBtn?.addEventListener("click", () => setOpen(false), { signal });
 		backdrop?.addEventListener("click", () => setOpen(false), { signal });
-		document.querySelectorAll(".floating-toc-link").forEach((link) => {
+		for (const link of links) {
 			link.addEventListener("click", () => setOpen(false), { signal });
-		});
+		}
 		document.addEventListener(
 			"keydown",
 			(e) => {

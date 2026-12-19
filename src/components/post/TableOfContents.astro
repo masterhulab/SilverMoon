@@ -31,8 +31,8 @@ const tocItems = headings
 									href={`#${h.slug}`}
 									data-toc-link={h.slug}
 									class:list={[
-										"toc-link block truncate rounded-md py-1.5 pr-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
-										h.depth === 1 && "pl-2 font-semibold",
+										"toc-link block truncate rounded-r-md border-l-2 border-transparent py-1.5 pr-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
+										h.depth === 1 && "pl-2.5 font-semibold",
 										h.depth === 2 && "pl-4",
 										h.depth === 3 && "pl-7 text-[11px]",
 									]}
@@ -50,21 +50,15 @@ const tocItems = headings
 }
 
 <script>
-	let tocObserver: IntersectionObserver | null = null;
+	let tocCtrl: AbortController | null = null;
 
 	function setupSidebarToc() {
-		tocObserver?.disconnect();
+		tocCtrl?.abort();
+		tocCtrl = new AbortController();
+		const { signal } = tocCtrl;
+
 		const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]"));
 		if (links.length === 0) return;
-
-		const setActive = (slug: string) => {
-			for (const link of links) {
-				const active = link.dataset.tocLink === slug;
-				link.classList.toggle("bg-[var(--primary-soft)]", active);
-				link.classList.toggle("text-[var(--primary)]", active);
-				link.classList.toggle("font-semibold", active);
-			}
-		};
 
 		const headings = links
 			.map((l) => document.getElementById(l.dataset.tocLink ?? ""))
@@ -72,27 +66,53 @@ const tocItems = headings
 
 		if (headings.length === 0) return;
 
-		tocObserver = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) {
-						setActive(entry.target.id);
-						break;
-					}
+		let currentSlug = "";
+		const setActive = (slug: string) => {
+			if (slug === currentSlug) return;
+			currentSlug = slug;
+			for (const link of links) {
+				const active = link.dataset.tocLink === slug;
+				link.classList.toggle("bg-[var(--primary-soft)]", active);
+				link.classList.toggle("border-[var(--primary)]", active);
+				link.classList.toggle("border-transparent", !active);
+				link.classList.toggle("text-[var(--primary)]", active);
+				link.classList.toggle("font-semibold", active);
+				if (active && typeof link.scrollIntoView === "function") {
+					link.scrollIntoView({ block: "nearest" });
 				}
-			},
-			{ rootMargin: "-80px 0px -65% 0px", threshold: 0.1 },
-		);
+			}
+			window.dispatchEvent(new CustomEvent("mh:toc-active", { detail: { slug } }));
+		};
 
-		for (const h of headings) {
-			tocObserver.observe(h);
-		}
-		setActive(headings[0].id);
+		let ticking = false;
+		const updateActive = () => {
+			ticking = false;
+			let activeId = headings[0].id;
+			for (const h of headings) {
+				if (h.getBoundingClientRect().top <= 110) {
+					activeId = h.id;
+				} else {
+					break;
+				}
+			}
+			setActive(activeId);
+		};
+
+		const onScroll = () => {
+			if (!ticking) {
+				ticking = true;
+				window.requestAnimationFrame(updateActive);
+			}
+		};
+
+		updateActive();
+		window.addEventListener("scroll", onScroll, { passive: true, signal });
+		window.addEventListener("resize", onScroll, { passive: true, signal });
 	}
 
 	document.addEventListener("astro:page-load", setupSidebarToc);
 	document.addEventListener("astro:before-swap", () => {
-		tocObserver?.disconnect();
-		tocObserver = null;
+		tocCtrl?.abort();
+		tocCtrl = null;
 	});
 </script>

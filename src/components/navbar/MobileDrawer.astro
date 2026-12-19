@@ -1,23 +1,26 @@
 ---
 import { ChevronRight, X } from "lucide-astro";
 import { siteConfig } from "@/config/site";
-import { getUi } from "@/config/ui";
+import { getUi, resolveNavLabel } from "@/config/ui";
 import { getPublishedPosts, getSeriesList } from "@/utils/posts";
 
 const ui = getUi(siteConfig.lang);
+const pathname = decodeURIComponent(Astro.url.pathname);
 
 const seriesList = getSeriesList(await getPublishedPosts());
 const navItems = siteConfig.nav.map((item) => {
+	const name = resolveNavLabel(item.url, item.name, ui);
 	if (item.url === "/series/" && seriesList.length > 0) {
 		return {
 			...item,
+			name,
 			children: seriesList.map((s) => ({
 				name: s.name,
 				url: `/series/${encodeURIComponent(s.name)}/`,
 			})),
 		};
 	}
-	return item;
+	return { ...item, name };
 });
 ---
 
@@ -49,31 +52,53 @@ const navItems = siteConfig.nav.map((item) => {
 
 	<nav class="flex flex-1 flex-col gap-1 overflow-y-auto">
 		{
-			navItems.map((item) => (
-				<div class="flex flex-col">
-					<a
-						href={item.url}
-						target={item.external ? "_blank" : undefined}
-						rel={item.external ? "noopener noreferrer" : undefined}
-						class="mobile-nav-link flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--text-main)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
-					>
-						<span>{item.name}</span>
-						<ChevronRight class="h-4 w-4 text-[var(--text-faint)]" />
-					</a>
-					{item.children && item.children.length > 0 && (
-						<div class="ml-3 flex flex-col gap-0.5 border-l border-[var(--border-color)] pl-3">
-							{item.children.map((sub) => (
-								<a
-									href={sub.url}
-									class="mobile-nav-link rounded-md px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition-colors hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
-								>
-									{sub.name}
-								</a>
-							))}
-						</div>
-					)}
-				</div>
-			))
+			navItems.map((item) => {
+				const isActive =
+					item.url === "/" ? pathname === "/" : pathname.startsWith(item.url);
+				return (
+					<div class="flex flex-col">
+						<a
+							href={item.url}
+							target={item.external ? "_blank" : undefined}
+							rel={item.external ? "noopener noreferrer" : undefined}
+							class:list={[
+								"mobile-nav-link flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+								isActive
+									? "bg-[var(--primary-soft)] text-[var(--primary)]"
+									: "text-[var(--text-main)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
+							]}
+						>
+							<span>{item.name}</span>
+							<ChevronRight
+								class:list={[
+									"h-4 w-4",
+									isActive ? "text-[var(--primary)]" : "text-[var(--text-faint)]",
+								]}
+							/>
+						</a>
+						{item.children && item.children.length > 0 && (
+							<div class="ml-3 flex flex-col gap-0.5 border-l border-[var(--border-color)] pl-3">
+								{item.children.map((sub) => {
+									const subActive = pathname === decodeURIComponent(sub.url);
+									return (
+										<a
+											href={sub.url}
+											class:list={[
+												"mobile-nav-link rounded-md px-2.5 py-1.5 text-xs transition-colors",
+												subActive
+													? "bg-[var(--primary-soft)] font-medium text-[var(--primary)]"
+													: "text-[var(--text-muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]",
+											]}
+										>
+											{sub.name}
+										</a>
+									);
+								})}
+							</div>
+						)}
+					</div>
+				);
+			})
 		}
 	</nav>
 </aside>

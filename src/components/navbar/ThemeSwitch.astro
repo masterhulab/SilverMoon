@@ -5,6 +5,14 @@ import { getUi } from "@/config/ui";
 
 const defaultHue = siteConfig.theme.defaultHue;
 const ui = getUi(siteConfig.lang);
+const huePresets = [
+	{ hue: 165, label: "165" },
+	{ hue: 220, label: "220" },
+	{ hue: 258, label: "258" },
+	{ hue: 145, label: "145" },
+	{ hue: 38, label: "38" },
+	{ hue: 350, label: "350" },
+];
 ---
 
 <div class="relative flex items-center gap-1">
@@ -70,6 +78,23 @@ const ui = getUi(siteConfig.lang);
 			class="h-2.5 w-full cursor-pointer appearance-none rounded-lg"
 			style="background: linear-gradient(to right, oklch(0.68 0.16 0), oklch(0.68 0.16 60), oklch(0.68 0.16 120), oklch(0.68 0.16 180), oklch(0.68 0.16 240), oklch(0.68 0.16 300), oklch(0.68 0.16 360));"
 		/>
+		<div class="mt-3.5 border-t border-[var(--border-color)] pt-3">
+			<div class="mb-2 text-[11px] font-medium text-[var(--text-muted)]">{ui.huePresets}</div>
+			<div class="flex items-center justify-between gap-1.5">
+				{
+					huePresets.map((preset) => (
+						<button
+							type="button"
+							data-hue-preset={preset.hue}
+							aria-label={`Hue ${preset.label}`}
+							title={`Hue ${preset.label}`}
+							class="hue-preset-btn h-6 w-6 rounded-full border border-white/60 shadow-2xs transition-transform hover:scale-110 dark:border-black/30"
+							style={`background-color: oklch(0.65 0.15 ${preset.hue});`}
+						/>
+					))
+				}
+			</div>
+		</div>
 	</div>
 </div>
 
@@ -121,10 +146,21 @@ const ui = getUi(siteConfig.lang);
 		const hueBadge = document.getElementById("hue-value-badge");
 		const hueReset = document.getElementById("hue-reset-btn");
 
+		const syncPresetState = (val: number) => {
+			document.querySelectorAll<HTMLButtonElement>(".hue-preset-btn").forEach((presetBtn) => {
+				const pVal = Number.parseInt(presetBtn.dataset.huePreset || "-1", 10);
+				const active = pVal === val;
+				presetBtn.classList.toggle("ring-2", active);
+				presetBtn.classList.toggle("ring-offset-2", active);
+				presetBtn.classList.toggle("ring-[var(--primary)]", active);
+			});
+		};
+
 		syncIcons(getStoredMode());
 		const currentHue = getStoredHue();
 		if (hueSlider) hueSlider.value = String(currentHue);
 		if (hueBadge) hueBadge.textContent = String(currentHue);
+		syncPresetState(currentHue);
 
 		const setPanelOpen = (open: boolean) => {
 			if (!huePanel || !hueBtn) return;
@@ -161,9 +197,24 @@ const ui = getUi(siteConfig.lang);
 				const val = Number.parseInt(hueSlider.value, 10);
 				applyHue(val);
 				if (hueBadge) hueBadge.textContent = String(val);
+				syncPresetState(val);
 			},
 			{ signal },
 		);
+
+		document.querySelectorAll<HTMLButtonElement>(".hue-preset-btn").forEach((presetBtn) => {
+			presetBtn.addEventListener(
+				"click",
+				() => {
+					const val = Number.parseInt(presetBtn.dataset.huePreset || "165", 10);
+					applyHue(val);
+					if (hueSlider) hueSlider.value = String(val);
+					if (hueBadge) hueBadge.textContent = String(val);
+					syncPresetState(val);
+				},
+				{ signal },
+			);
+		});
 
 		hueReset?.addEventListener(
 			"click",
@@ -171,6 +222,7 @@ const ui = getUi(siteConfig.lang);
 				const def = resetHue();
 				if (hueSlider) hueSlider.value = String(def);
 				if (hueBadge) hueBadge.textContent = String(def);
+				syncPresetState(def);
 			},
 			{ signal },
 		);
