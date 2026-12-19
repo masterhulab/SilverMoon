@@ -12,6 +12,32 @@ export interface ArchiveGroup {
 	posts: PostEntry[];
 }
 
+const CJK_RE = /[\u4e00-\u9fff\u3400-\u4dbf]/g;
+
+export function countPostWords(body?: string): number {
+	if (!body) return 0;
+	const clean = body
+		.replace(/```[\s\S]*?```/g, " ")
+		.replace(/`[^`]*`/g, " ")
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+		.replace(/[#>*_~|-]+/g, " ");
+	const cjkCount = (clean.match(CJK_RE) || []).length;
+	const latinText = clean.replace(CJK_RE, " ").trim();
+	const latinCount = latinText ? latinText.split(/\s+/).filter(Boolean).length : 0;
+	return cjkCount + latinCount;
+}
+
+export function formatWordCount(total: number): string {
+	if (total >= 10000) {
+		return `${(total / 10000).toFixed(1)}w`;
+	}
+	if (total >= 1000) {
+		return `${(total / 1000).toFixed(1)}k`;
+	}
+	return String(total);
+}
+
 export async function getPublishedPosts(): Promise<PostEntry[]> {
 	const allPosts = await getCollection("posts", ({ data }) => {
 		return import.meta.env.PROD ? data.draft !== true : true;

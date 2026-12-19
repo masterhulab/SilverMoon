@@ -32,7 +32,7 @@ const { name, avatar, bio, location, socials } = siteConfig.profile;
 		)
 	}
 
-	<div class="mt-4 flex items-center justify-center gap-2">
+	<div class="mt-4 flex w-full items-center justify-center gap-2 border-t border-[var(--border-color)] pt-3.5">
 		{
 			socials.map((item) => (
 				<a
@@ -41,7 +41,7 @@ const { name, avatar, bio, location, socials } = siteConfig.profile;
 					rel={item.url.startsWith("http") ? "noopener noreferrer" : undefined}
 					aria-label={item.name}
 					title={item.name}
-					class="btn-soft flex h-9 w-9 items-center justify-center"
+					class="btn-soft flex h-9 w-9 items-center justify-center hover:-translate-y-0.5"
 				>
 					{item.icon === "github" && <Github class="h-4 w-4" />}
 					{item.icon === "rss" && <Rss class="h-4 w-4" />}

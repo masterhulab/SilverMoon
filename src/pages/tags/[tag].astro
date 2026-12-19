@@ -14,12 +14,13 @@ export async function getStaticPaths() {
 		params: { tag: t.name },
 		props: {
 			tagName: t.name,
+			tags,
 			posts: posts.filter((p) => getPostTags(p).includes(t.name)),
 		},
 	}));
 }
 
-const { tagName, posts } = Astro.props;
+const { tagName, tags, posts } = Astro.props;
 const ui = getUi(siteConfig.lang);
 ---
 
@@ -31,6 +32,29 @@ const ui = getUi(siteConfig.lang);
 	<MainGridLayout>
 		<Sidebar slot="sidebar" />
 		<div class="flex flex-col gap-5">
+			{
+				tags.length > 1 && (
+					<div class="card-base flex flex-wrap items-center gap-1.5 p-3 text-xs">
+						{tags.map((t) => {
+							const active = t.name === tagName;
+							return (
+								<a
+									href={`/tags/${encodeURIComponent(t.name)}/`}
+									class:list={[
+										"inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition-colors",
+										active
+											? "bg-[var(--primary)] text-white"
+											: "btn-soft",
+									]}
+								>
+									<span>#{t.name}</span>
+									<span class={active ? "opacity-85" : "opacity-70"}>{t.count}</span>
+								</a>
+							);
+						})}
+					</div>
+				)
+			}
 			{posts.map((post) => <PostCard post={post} />)}
 		</div>
 	</MainGridLayout>

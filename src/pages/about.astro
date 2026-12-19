@@ -1,5 +1,6 @@
 ---
 import "@/styles/prose.css";
+import { Cpu, Github, Layers, Rss, Terminal } from "lucide-astro";
 import Comment from "@/components/common/Comment.astro";
 import Sidebar from "@/components/layout/Sidebar.astro";
 import { siteConfig } from "@/config/site";
@@ -8,31 +9,91 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 
 const ui = getUi(siteConfig.lang);
+const githubSocial = siteConfig.profile.socials.find((s) => s.icon === "github");
+const stackItems = [
+	"Astro 5",
+	"Tailwind CSS v4",
+	"TypeScript",
+	"Expressive Code",
+	"Pagefind",
+	"Mermaid",
+	"KaTeX",
+	"Cloudflare Pages",
+];
 ---
 
 <BaseLayout title={ui.aboutTitle} bannerTitle={ui.aboutTitle} bannerSubtitle={siteConfig.subtitle}>
 	<MainGridLayout>
 		<Sidebar slot="sidebar" />
 
-		<article class="card-base p-5 sm:p-8">
-			<div class="prose-tech">
-				<h2>关于作者</h2>
-				<p>
-					这里是 <strong>{siteConfig.profile.name}</strong> 的个人技术博客，主要记录嵌入式系统与底层固件研发过程中的实践与排查笔记。
-				</p>
+		<article class="card-base flex flex-col gap-6 p-5 sm:p-8">
+			<section>
+				<div class="prose-tech">
+					<h2>{ui.aboutHeroTitle}</h2>
+					<p>
+						<strong>{siteConfig.profile.name}</strong> — {ui.aboutHeroBody}
+					</p>
+				</div>
+				<div class="mt-4 flex flex-wrap gap-2.5">
+					{
+						githubSocial && (
+							<a
+								href={githubSocial.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+							>
+								<Github class="h-3.5 w-3.5" />
+								<span>{ui.aboutGithubBtn}</span>
+							</a>
+						)
+					}
+					<a
+						href="/rss.xml"
+						class="btn-soft inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium"
+					>
+						<Rss class="h-3.5 w-3.5" />
+						<span>{ui.aboutRssBtn}</span>
+					</a>
+				</div>
+			</section>
 
-				<h2>关注方向</h2>
-				<ul>
-					<li><strong>OpenBMC</strong>：Yocto/BitBake 配方开发、D-Bus 接口、Entity-Manager、Phosphor 服务与 WebUI 定制。</li>
-					<li><strong>Linux 内核与驱动</strong>：Device Tree 编写与调试、I2C/SPI/GPIO/PWM/hwmon 子系统与板级 bring-up。</li>
-					<li><strong>Bootloader 与固件</strong>：U-Boot 移植、UEFI / EDK2 引导流程与硬件初始化。</li>
-				</ul>
+			<section>
+				<h2 class="mb-3 border-b border-dashed border-[var(--border-color)] pb-2 text-lg font-bold text-[var(--text-main)]">
+					{ui.aboutFocusTitle}
+				</h2>
+				<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+					{
+						ui.aboutFocusCards.map((card) => (
+							<div class="rounded-xl border border-[var(--border-color)] bg-[var(--page-bg)] p-4">
+								<div class="btn-soft mb-2.5 flex h-9 w-9 items-center justify-center">
+									{card.icon === "layers" && <Layers class="h-4 w-4" />}
+									{card.icon === "cpu" && <Cpu class="h-4 w-4" />}
+									{card.icon === "terminal" && <Terminal class="h-4 w-4" />}
+								</div>
+								<h3 class="text-sm font-bold text-[var(--text-main)]">{card.title}</h3>
+								<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">{card.desc}</p>
+							</div>
+						))
+					}
+				</div>
+			</section>
 
-				<h2>站点技术栈</h2>
-				<p>
-					本站基于 <code>Astro 5</code>、<code>Tailwind CSS v4</code>、<code>Expressive Code</code> 与 <code>Pagefind</code> 构建，托管于 Cloudflare Pages。
-				</p>
-			</div>
+			<section>
+				<h2 class="mb-3 border-b border-dashed border-[var(--border-color)] pb-2 text-lg font-bold text-[var(--text-main)]">
+					{ui.aboutStackTitle}
+				</h2>
+				<p class="mb-3 text-sm leading-relaxed text-[var(--text-muted)]">{ui.aboutStackDesc}</p>
+				<div class="flex flex-wrap gap-2">
+					{
+						stackItems.map((item) => (
+							<span class="rounded-lg border border-[var(--border-color)] bg-[var(--page-bg)] px-3 py-1 font-mono text-xs text-[var(--text-main)]">
+								{item}
+							</span>
+						))
+					}
+				</div>
+			</section>
 		</article>
 
 		<Comment />

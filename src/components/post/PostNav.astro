@@ -16,7 +16,7 @@ const { prev, next } = Astro.props;
 
 {
 	(prev || next) && (
-		<nav aria-label="上下篇导航" class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+		<nav aria-label={ui.postNavAria} class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
 			{prev ? (
 				<a
 					href={`/posts/${prev.id}/`}

@@ -8,6 +8,7 @@ import WidgetLayout from "./WidgetLayout.astro";
 const posts = await getPublishedPosts();
 const tags = getTagCounts(posts);
 const ui = getUi(siteConfig.lang);
+const pathname = decodeURIComponent(Astro.url.pathname);
 ---
 
 {
@@ -15,15 +16,23 @@ const ui = getUi(siteConfig.lang);
 		<WidgetLayout title={ui.tags}>
 			<Tag slot="icon" class="h-4 w-4 text-[var(--primary)]" />
 			<div class="flex flex-wrap gap-1.5">
-				{tags.map((tag) => (
-					<a
-						href={`/tags/${encodeURIComponent(tag.name)}/`}
-						class="btn-soft inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium"
-					>
-						<span>#{tag.name}</span>
-						<span class="opacity-70">{tag.count}</span>
-					</a>
-				))}
+				{tags.map((tag) => {
+					const active = pathname === `/tags/${tag.name}/`;
+					return (
+						<a
+							href={`/tags/${encodeURIComponent(tag.name)}/`}
+							class:list={[
+								"inline-flex items-center gap-1 rounded-[var(--radius-btn)] px-2.5 py-1 text-xs font-medium transition-colors",
+								active
+									? "bg-[var(--primary)] text-white"
+									: "btn-soft",
+							]}
+						>
+							<span>#{tag.name}</span>
+							<span class={active ? "opacity-85" : "opacity-70"}>{tag.count}</span>
+						</a>
+					);
+				})}
 			</div>
 		</WidgetLayout>
 	)

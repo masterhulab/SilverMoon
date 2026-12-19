@@ -1,5 +1,5 @@
 ---
-import { ExternalLink } from "lucide-astro";
+import { ExternalLink, MessageSquarePlus } from "lucide-astro";
 import Sidebar from "@/components/layout/Sidebar.astro";
 import { friends } from "@/config/friends";
 import { siteConfig } from "@/config/site";
@@ -14,37 +14,53 @@ const ui = getUi(siteConfig.lang);
 	<MainGridLayout>
 		<Sidebar slot="sidebar" />
 
-		<section class="card-base p-5 sm:p-8">
-			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-				{
-					friends.map((friend) => (
-						<a
-							href={friend.url}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="group flex items-center gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--page-bg)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--primary)]"
-						>
-							<img
-								src={friend.avatar}
-								alt={friend.name}
-								width="48"
-								height="48"
-								loading="lazy"
-								class="h-12 w-12 shrink-0 rounded-full border border-[var(--border-color)] object-cover"
-							/>
-							<div class="min-w-0 flex-1">
-								<div class="flex items-center gap-1.5 font-bold text-[var(--text-main)] group-hover:text-[var(--primary)]">
-									<span class="truncate">{friend.name}</span>
-									<ExternalLink class="h-3.5 w-3.5 shrink-0 opacity-60" />
+		<div class="flex flex-col gap-5">
+			<section class="card-base p-5 sm:p-8">
+				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+					{
+						friends.map((friend) => (
+							<a
+								href={friend.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="group flex items-center gap-4 rounded-xl border border-[var(--border-color)] bg-[var(--page-bg)] p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--primary)]"
+							>
+								<img
+									src={friend.avatar}
+									alt={friend.name}
+									width="48"
+									height="48"
+									loading="lazy"
+									class="h-12 w-12 shrink-0 rounded-full border border-[var(--border-color)] bg-white object-cover"
+								/>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-center gap-1.5 font-bold text-[var(--text-main)] group-hover:text-[var(--primary)]">
+										<span class="truncate">{friend.name}</span>
+										<ExternalLink class="h-3.5 w-3.5 shrink-0 opacity-60" />
+									</div>
+									<p class="mt-0.5 line-clamp-2 text-xs text-[var(--text-muted)]">
+										{friend.description}
+									</p>
 								</div>
-								<p class="mt-0.5 line-clamp-2 text-xs text-[var(--text-muted)]">
-									{friend.description}
-								</p>
-							</div>
-						</a>
-					))
-				}
-			</div>
-		</section>
+							</a>
+						))
+					}
+				</div>
+			</section>
+
+			<section class="card-base flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+				<div>
+					<h2 class="text-sm font-bold text-[var(--text-main)]">{ui.friendsApplyTitle}</h2>
+					<p class="mt-1 text-xs text-[var(--text-muted)]">{ui.friendsApplyDesc}</p>
+				</div>
+				<a
+					href="/guestbook/"
+					class="btn-soft inline-flex shrink-0 items-center gap-1.5 px-4 py-2 text-xs font-medium"
+				>
+					<MessageSquarePlus class="h-3.5 w-3.5" />
+					<span>{ui.friendsApplyAction}</span>
+				</a>
+			</section>
+		</div>
 	</MainGridLayout>
 </BaseLayout>

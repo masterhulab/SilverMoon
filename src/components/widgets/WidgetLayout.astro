@@ -1,11 +1,15 @@
 ---
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
 export interface Props {
 	title: string;
 	moreUrl?: string;
 	moreLabel?: string;
 }
 
-const { title, moreUrl, moreLabel = "全部" } = Astro.props;
+const ui = getUi(siteConfig.lang);
+const { title, moreUrl, moreLabel = ui.viewAll } = Astro.props;
 ---
 
 <section class="card-base p-4">

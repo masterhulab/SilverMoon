@@ -14,12 +14,13 @@ export async function getStaticPaths() {
 		params: { category: cat.name },
 		props: {
 			categoryName: cat.name,
+			categories,
 			posts: posts.filter((p) => (p.data.category || "未分类") === cat.name),
 		},
 	}));
 }
 
-const { categoryName, posts } = Astro.props;
+const { categoryName, categories, posts } = Astro.props;
 const ui = getUi(siteConfig.lang);
 ---
 
@@ -31,6 +32,29 @@ const ui = getUi(siteConfig.lang);
 	<MainGridLayout>
 		<Sidebar slot="sidebar" />
 		<div class="flex flex-col gap-5">
+			{
+				categories.length > 1 && (
+					<div class="card-base flex flex-wrap items-center gap-2 p-3 text-xs">
+						{categories.map((cat) => {
+							const active = cat.name === categoryName;
+							return (
+								<a
+									href={`/categories/${encodeURIComponent(cat.name)}/`}
+									class:list={[
+										"inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-colors",
+										active
+											? "bg-[var(--primary)] text-white"
+											: "btn-soft",
+									]}
+								>
+									<span>{cat.name}</span>
+									<span class={active ? "opacity-85" : "opacity-70"}>{cat.count}</span>
+								</a>
+							);
+						})}
+					</div>
+				)
+			}
 			{posts.map((post) => <PostCard post={post} />)}
 		</div>
 	</MainGridLayout>
