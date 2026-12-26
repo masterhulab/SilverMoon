@@ -16,6 +16,7 @@ export const defaultSiteConfig: SiteConfig = {
 	},
 	banner: {
 		enable: true,
+		mode: "image",
 		image: "/assets/images/banner.webp",
 		darkImage: "",
 		homeHeight: "22rem",

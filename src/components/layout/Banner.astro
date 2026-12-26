@@ -16,33 +16,48 @@ const {
 } = Astro.props;
 
 const HeadingTag = headingTag;
-const height = isHome ? siteConfig.banner.homeHeight : siteConfig.banner.pageHeight;
-const { image, darkImage } = siteConfig.banner;
+const { enable, mode = "image", image, darkImage, waves } = siteConfig.banner;
+const showBanner = enable && mode !== "none";
+const isMinimal = mode === "minimal";
+const height = isMinimal
+	? isHome
+		? "16rem"
+		: "11rem"
+	: isHome
+		? siteConfig.banner.homeHeight
+		: siteConfig.banner.pageHeight;
 const scrim =
 	"linear-gradient(180deg, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0.38) 55%, rgba(15, 23, 42, 0.56) 100%)";
+const minimalBg =
+	"linear-gradient(135deg, oklch(0.42 0.09 var(--hue)), oklch(0.28 0.07 calc(var(--hue) + 32)))";
 ---
 
 {
-	siteConfig.banner.enable && (
+	showBanner && (
 		<section
+			data-banner-mode={mode}
 			class="relative w-full overflow-hidden bg-slate-900"
 			style={`height: ${height};`}
 		>
-			<div
-				class:list={[
-					"absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-500",
-					darkImage ? "opacity-100 dark:opacity-0" : "opacity-100",
-				]}
-				style={`background-image: ${scrim}, url('${image}');`}
-			/>
-			{
-				darkImage && (
+			{isMinimal ? (
+				<div class="absolute inset-0" style={`background: ${minimalBg};`} />
+			) : (
+				<>
 					<div
-						class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-0 transition-opacity duration-500 dark:opacity-100"
-						style={`background-image: ${scrim}, url('${darkImage}');`}
+						class:list={[
+							"absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-500",
+							darkImage ? "opacity-100 dark:opacity-0" : "opacity-100",
+						]}
+						style={`background-image: ${scrim}, url('${image}');`}
 					/>
-				)
-			}
+					{darkImage && (
+						<div
+							class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-0 transition-opacity duration-500 dark:opacity-100"
+							style={`background-image: ${scrim}, url('${darkImage}');`}
+						/>
+					)}
+				</>
+			)}
 			<div class="relative z-10 mx-auto flex h-full max-w-7xl flex-col items-center justify-center px-4 text-center text-white">
 				<HeadingTag class="text-2xl font-bold tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] sm:text-4xl">
 					{title}
@@ -54,7 +69,7 @@ const scrim =
 				)}
 			</div>
 
-			{siteConfig.banner.waves && (
+			{waves && (
 				<div class="pointer-events-none absolute bottom-0 left-0 right-0 z-10 h-10 overflow-hidden sm:h-14">
 					<svg
 						class="h-full w-full"

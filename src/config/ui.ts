@@ -126,6 +126,22 @@ export interface UiStrings {
 	seriesOrderedSuffix: string;
 	pagePrefix: string;
 	pageSuffix: string;
+	relatedPostsTitle: string;
+	zenModeEnable: string;
+	zenModeExit: string;
+	anchorCopied: string;
+	shortcutsTitle: string;
+	shortcutsBtnLabel: string;
+	shortcutsOpenSearch: string;
+	shortcutsToggleTheme: string;
+	shortcutsToggleZen: string;
+	shortcutsBackTop: string;
+	shortcutsShowHelp: string;
+	shortcutsCloseModal: string;
+	heatmapTitle: string;
+	heatmapLess: string;
+	heatmapMore: string;
+	heatmapTooltipUnit: string;
 }
 
 const UI_DICTIONARIES: Record<"zh-CN" | "en", UiStrings> = {
@@ -269,6 +285,22 @@ const UI_DICTIONARIES: Record<"zh-CN" | "en", UiStrings> = {
 		seriesOrderedSuffix: " 篇（按章节顺序排列）",
 		pagePrefix: "第 ",
 		pageSuffix: " 页",
+		relatedPostsTitle: "相关文章",
+		zenModeEnable: "专注阅读",
+		zenModeExit: "退出专注",
+		anchorCopied: "章节链接已复制",
+		shortcutsTitle: "快捷键速查",
+		shortcutsBtnLabel: "快捷键",
+		shortcutsOpenSearch: "打开全局搜索",
+		shortcutsToggleTheme: "切换亮 / 暗主题",
+		shortcutsToggleZen: "切换专注阅读模式（文章页）",
+		shortcutsBackTop: "平滑返回顶部",
+		shortcutsShowHelp: "打开 / 关闭此面板",
+		shortcutsCloseModal: "关闭弹窗 / 抽屉",
+		heatmapTitle: "年度写作活跃度",
+		heatmapLess: "少",
+		heatmapMore: "多",
+		heatmapTooltipUnit: "篇文章",
 	},
 	en: {
 		navHome: "Home",
@@ -412,6 +444,22 @@ const UI_DICTIONARIES: Record<"zh-CN" | "en", UiStrings> = {
 		seriesOrderedSuffix: " post(s) in reading order",
 		pagePrefix: "Page ",
 		pageSuffix: "",
+		relatedPostsTitle: "Related Posts",
+		zenModeEnable: "Focus mode",
+		zenModeExit: "Exit focus",
+		anchorCopied: "Section link copied",
+		shortcutsTitle: "Keyboard Shortcuts",
+		shortcutsBtnLabel: "Shortcuts",
+		shortcutsOpenSearch: "Open global search",
+		shortcutsToggleTheme: "Toggle light / dark theme",
+		shortcutsToggleZen: "Toggle focus reading mode (posts)",
+		shortcutsBackTop: "Scroll smoothly to top",
+		shortcutsShowHelp: "Toggle this help dialog",
+		shortcutsCloseModal: "Close modal / drawer",
+		heatmapTitle: "Writing Activity",
+		heatmapLess: "Less",
+		heatmapMore: "More",
+		heatmapTooltipUnit: "post(s)",
 	},
 };
 

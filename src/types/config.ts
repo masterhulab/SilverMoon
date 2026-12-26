@@ -1,5 +1,6 @@
 export type ThemeMode = "light" | "dark" | "system";
 export type PostLayoutMode = "list" | "grid" | "compact";
+export type BannerMode = "image" | "minimal" | "none";
 export type CommentProvider = "none" | "waline" | "twikoo" | "giscus";
 
 export type DeepPartial<T> = {
@@ -45,6 +46,7 @@ export interface SiteConfig {
 	};
 	banner: {
 		enable: boolean;
+		mode: BannerMode;
 		image: string;
 		darkImage?: string;
 		homeHeight: string;

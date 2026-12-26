@@ -1,0 +1,38 @@
+---
+---
+
+<div
+	id="mh-toast"
+	role="status"
+	aria-live="polite"
+	class="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 translate-y-2 rounded-full border border-[var(--primary)]/30 bg-[var(--card-bg-solid)] px-4 py-2 text-xs font-medium text-[var(--text-main)] opacity-0 shadow-lg backdrop-blur-md transition-all duration-200"
+>
+</div>
+
+<script is:inline>
+	(function () {
+		if (window.__mhToastBound) return;
+		window.__mhToastBound = true;
+
+		var hideTimer = null;
+
+		function showToast(message) {
+			var el = document.getElementById("mh-toast");
+			if (!el || !message) return;
+			el.textContent = message;
+			el.classList.remove("opacity-0", "translate-y-2");
+			el.classList.add("opacity-100", "translate-y-0");
+			if (hideTimer) clearTimeout(hideTimer);
+			hideTimer = window.setTimeout(function () {
+				el.classList.add("opacity-0", "translate-y-2");
+				el.classList.remove("opacity-100", "translate-y-0");
+				hideTimer = null;
+			}, 2200);
+		}
+
+		window.addEventListener("mh:toast", function (e) {
+			var msg = e && e.detail && e.detail.message ? String(e.detail.message) : "";
+			showToast(msg);
+		});
+	})();
+</script>
