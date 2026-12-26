@@ -1,5 +1,14 @@
 ---
-import { Calendar, Clock, FileText, Folder, Layers, RefreshCw } from "lucide-astro";
+import {
+	Calendar,
+	Clock,
+	FileText,
+	Folder,
+	Layers,
+	Maximize2,
+	Minimize2,
+	RefreshCw,
+} from "lucide-astro";
 import { siteConfig } from "@/config/site";
 import { getUi } from "@/config/ui";
 import { formatDate } from "@/utils/date";
@@ -18,25 +27,41 @@ const tags = getPostTags(post);
 ---
 
 <header class="mb-6 border-b border-[var(--border-color)] pb-5">
-	<div class="mb-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-		{
-			post.data.series && (
-				<a
-					href={`/series/${encodeURIComponent(post.data.series)}/`}
-					class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary)] hover:underline"
-				>
-					<Layers class="h-3.5 w-3.5" />
-					<span>{post.data.series}</span>
-				</a>
-			)
-		}
-		<a
-			href={`/categories/${encodeURIComponent(post.data.category)}/`}
-			class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary)] hover:underline"
+	<div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+		<div class="flex flex-wrap items-center gap-2">
+			{
+				post.data.series && (
+					<a
+						href={`/series/${encodeURIComponent(post.data.series)}/`}
+						class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary)] hover:underline"
+					>
+						<Layers class="h-3.5 w-3.5" />
+						<span>{post.data.series}</span>
+					</a>
+				)
+			}
+			<a
+				href={`/categories/${encodeURIComponent(post.data.category)}/`}
+				class="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-2.5 py-1 font-medium text-[var(--primary)] hover:underline"
+			>
+				<Folder class="h-3.5 w-3.5" />
+				<span>{post.data.category}</span>
+			</a>
+		</div>
+
+		<button
+			id="zen-mode-btn"
+			type="button"
+			aria-pressed="false"
+			data-label-enable={ui.zenModeEnable}
+			data-label-exit={ui.zenModeExit}
+			title={`${ui.zenModeEnable} (F)`}
+			class="btn-soft hidden items-center gap-1.5 px-2.5 py-1 text-xs font-medium lg:inline-flex"
 		>
-			<Folder class="h-3.5 w-3.5" />
-			<span>{post.data.category}</span>
-		</a>
+			<Maximize2 id="zen-icon-enter" class="h-3.5 w-3.5" />
+			<Minimize2 id="zen-icon-exit" class="hidden h-3.5 w-3.5" />
+			<span id="zen-mode-label">{ui.zenModeEnable}</span>
+		</button>
 	</div>
 
 	<h1 class="text-2xl font-bold leading-tight text-[var(--text-main)] sm:text-3xl">
@@ -85,3 +110,49 @@ const tags = getPostTags(post);
 		)
 	}
 </header>
+
+<script>
+	let zenCtrl: AbortController | null = null;
+
+	function setupZenMode() {
+		zenCtrl?.abort();
+		zenCtrl = new AbortController();
+		const { signal } = zenCtrl;
+
+		const grid = document.getElementById("main-grid-layout");
+		const btn = document.getElementById("zen-mode-btn") as HTMLButtonElement | null;
+		const label = document.getElementById("zen-mode-label");
+		const iconEnter = document.getElementById("zen-icon-enter");
+		const iconExit = document.getElementById("zen-icon-exit");
+		if (!grid || !btn) return;
+
+		const applyZen = (active: boolean) => {
+			if (active) {
+				grid.setAttribute("data-zen", "true");
+			} else {
+				grid.removeAttribute("data-zen");
+			}
+			btn.setAttribute("aria-pressed", String(active));
+			iconEnter?.classList.toggle("hidden", active);
+			iconExit?.classList.toggle("hidden", !active);
+			const text = active ? btn.dataset.labelExit : btn.dataset.labelEnable;
+			if (label && text) label.textContent = text;
+			if (text) btn.title = `${text} (F)`;
+			localStorage.setItem("mh-zen-mode", active ? "1" : "0");
+		};
+
+		const toggleZen = () => {
+			applyZen(grid.getAttribute("data-zen") !== "true");
+		};
+
+		applyZen(localStorage.getItem("mh-zen-mode") === "1");
+		btn.addEventListener("click", toggleZen, { signal });
+		window.addEventListener("mh:toggle-zen", toggleZen, { signal });
+	}
+
+	document.addEventListener("astro:page-load", setupZenMode);
+	document.addEventListener("astro:before-swap", () => {
+		zenCtrl?.abort();
+		zenCtrl = null;
+	});
+</script>

@@ -15,6 +15,7 @@ import ReadingProgress from "@/components/post/ReadingProgress.astro";
 import SeriesNav from "@/components/post/SeriesNav.astro";
 import TableOfContents from "@/components/post/TableOfContents.astro";
 import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
 import { getPostCover, getPostTags, type PostEntry } from "@/utils/posts";
@@ -32,6 +33,7 @@ export interface Props {
 const { post, headings, minutes, words, prev, next, seriesPosts } = Astro.props;
 const cover = getPostCover(post);
 const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl).toString();
+const ui = getUi(siteConfig.lang);
 ---
 
 <BaseLayout
@@ -52,7 +54,11 @@ const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl
 			<TableOfContents headings={headings} />
 		</Sidebar>
 
-		<article class="card-base overflow-hidden p-5 sm:p-8" data-pagefind-body>
+		<article
+			class="card-base overflow-hidden p-5 sm:p-8"
+			data-pagefind-body
+			data-anchor-copied={ui.anchorCopied}
+		>
 			{
 				cover && (
 					<div class="mb-6 overflow-hidden rounded-xl border border-[var(--border-color)]">
@@ -98,3 +104,45 @@ const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl
 	<PhotoSwipeInit />
 	<MermaidInit />
 </BaseLayout>
+
+<script>
+	let anchorCtrl: AbortController | null = null;
+
+	function setupAnchorCopy() {
+		anchorCtrl?.abort();
+		anchorCtrl = new AbortController();
+		const { signal } = anchorCtrl;
+
+		const article = document.querySelector<HTMLElement>("article[data-pagefind-body]");
+		if (!article) return;
+		const copiedMsg = article.dataset.anchorCopied || "Section link copied";
+
+		article.querySelectorAll<HTMLAnchorElement>(".prose-tech .heading-anchor").forEach((anchor) => {
+			anchor.addEventListener(
+				"click",
+				async (e) => {
+					const href = anchor.getAttribute("href");
+					if (!href || !href.startsWith("#")) return;
+					e.preventDefault();
+					const url = `${window.location.origin}${window.location.pathname}${href}`;
+					window.history.replaceState(null, "", href);
+					try {
+						await navigator.clipboard.writeText(url);
+					} catch {
+						// Clipboard API may be unavailable in non-HTTPS contexts
+					}
+					window.dispatchEvent(
+						new CustomEvent("mh:toast", { detail: { message: copiedMsg } }),
+					);
+				},
+				{ signal },
+			);
+		});
+	}
+
+	document.addEventListener("astro:page-load", setupAnchorCopy);
+	document.addEventListener("astro:before-swap", () => {
+		anchorCtrl?.abort();
+		anchorCtrl = null;
+	});
+</script>
