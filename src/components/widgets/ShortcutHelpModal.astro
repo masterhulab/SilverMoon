@@ -1,0 +1,139 @@
+---
+import { Keyboard, X } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+
+const ui = getUi(siteConfig.lang);
+
+const rows = [
+	{ keys: ["Ctrl K", "/"], label: ui.shortcutsOpenSearch },
+	{ keys: ["D"], label: ui.shortcutsToggleTheme },
+	{ keys: ["F"], label: ui.shortcutsToggleZen },
+	{ keys: ["T"], label: ui.shortcutsBackTop },
+	{ keys: ["?"], label: ui.shortcutsShowHelp },
+	{ keys: ["Esc"], label: ui.shortcutsCloseModal },
+];
+---
+
+<div
+	id="shortcut-help-backdrop"
+	class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs"
+	aria-hidden="true"
+>
+</div>
+
+<div
+	id="shortcut-help-modal"
+	role="dialog"
+	aria-modal="true"
+	aria-label={ui.shortcutsTitle}
+	class="fixed inset-x-4 top-24 z-50 mx-auto hidden max-w-md flex-col overflow-hidden rounded-2xl border border-[var(--border-color)] bg-[var(--card-bg-solid)] shadow-2xl"
+>
+	<div class="flex items-center justify-between border-b border-[var(--border-color)] px-5 py-3.5">
+		<h2 class="flex items-center gap-2 text-sm font-bold text-[var(--text-main)]">
+			<Keyboard class="h-4 w-4 text-[var(--primary)]" />
+			<span>{ui.shortcutsTitle}</span>
+		</h2>
+		<button
+			id="shortcut-help-close"
+			type="button"
+			aria-label={ui.closeMenu}
+			class="rounded-md p-1 text-[var(--text-muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+		>
+			<X class="h-4 w-4" />
+		</button>
+	</div>
+
+	<ul class="flex flex-col divide-y divide-[var(--border-color)] px-5 py-2 text-sm">
+		{
+			rows.map((row) => (
+				<li class="flex items-center justify-between gap-4 py-2.5">
+					<span class="text-xs text-[var(--text-muted)]">{row.label}</span>
+					<div class="flex shrink-0 items-center gap-1.5">
+						{row.keys.map((k) => (
+							<kbd class="rounded border border-[var(--border-color)] border-b-2 bg-[var(--page-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-main)]">
+								{k}
+							</kbd>
+						))}
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</div>
+
+<script>
+	import { applyThemeMode } from "@/utils/theme";
+
+	const w = window as Window & { __mhShortcutsBound?: boolean };
+	let shortcutCtrl: AbortController | null = null;
+
+	function setShortcutModalOpen(open: boolean) {
+		const modal = document.getElementById("shortcut-help-modal");
+		const backdrop = document.getElementById("shortcut-help-backdrop");
+		if (!modal || !backdrop) return;
+		modal.classList.toggle("hidden", !open);
+		modal.classList.toggle("flex", open);
+		backdrop.classList.toggle("hidden", !open);
+	}
+
+	function toggleShortcutModal() {
+		const modal = document.getElementById("shortcut-help-modal");
+		if (!modal) return;
+		setShortcutModalOpen(modal.classList.contains("hidden"));
+	}
+
+	function bindShortcutTriggers() {
+		shortcutCtrl?.abort();
+		shortcutCtrl = new AbortController();
+		const { signal } = shortcutCtrl;
+
+		document
+			.getElementById("shortcut-help-close")
+			?.addEventListener("click", () => setShortcutModalOpen(false), { signal });
+		document
+			.getElementById("shortcut-help-backdrop")
+			?.addEventListener("click", () => setShortcutModalOpen(false), { signal });
+		document
+			.getElementById("shortcut-help-trigger")
+			?.addEventListener("click", () => toggleShortcutModal(), { signal });
+	}
+
+	if (!w.__mhShortcutsBound) {
+		w.__mhShortcutsBound = true;
+		document.addEventListener("keydown", (e) => {
+			if (e.key === "Escape") {
+				setShortcutModalOpen(false);
+				return;
+			}
+			if (e.ctrlKey || e.metaKey || e.altKey) return;
+			const target = e.target as HTMLElement | null;
+			const tag = target?.tagName?.toUpperCase() || "";
+			if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable) {
+				return;
+			}
+			const key = e.key.toLowerCase();
+			if (e.key === "?") {
+				e.preventDefault();
+				toggleShortcutModal();
+			} else if (key === "d") {
+				const isDark = document.documentElement.classList.contains("dark");
+				applyThemeMode(isDark ? "light" : "dark");
+			} else if (key === "f") {
+				if (document.getElementById("zen-mode-btn")) {
+					e.preventDefault();
+					window.dispatchEvent(new CustomEvent("mh:toggle-zen"));
+				}
+			} else if (key === "t") {
+				window.scrollTo({ top: 0, behavior: "smooth" });
+			}
+		});
+	}
+
+	document.addEventListener("astro:page-load", bindShortcutTriggers);
+	document.addEventListener("astro:before-swap", () => {
+		setShortcutModalOpen(false);
+		shortcutCtrl?.abort();
+		shortcutCtrl = null;
+	});
+</script>

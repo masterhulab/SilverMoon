@@ -1,7 +1,12 @@
 ---
 import { render } from "astro:content";
 import PostLayout from "@/layouts/PostLayout.astro";
-import { getPrevNextPosts, getPublishedPosts, getSeriesPosts } from "@/utils/posts";
+import {
+	getPrevNextPosts,
+	getPublishedPosts,
+	getRelatedPosts,
+	getSeriesPosts,
+} from "@/utils/posts";
 
 export async function getStaticPaths() {
 	const posts = await getPublishedPosts();
@@ -17,6 +22,7 @@ const minutes = remarkPluginFrontmatter?.minutes ?? 1;
 const words = remarkPluginFrontmatter?.words ?? 0;
 const { prev, next } = getPrevNextPosts(allPosts, post.id);
 const seriesPosts = post.data.series ? getSeriesPosts(allPosts, post.data.series) : [];
+const relatedPosts = getRelatedPosts(allPosts, post, 3);
 ---
 
 <PostLayout
@@ -27,6 +33,7 @@ const seriesPosts = post.data.series ? getSeriesPosts(allPosts, post.data.series
 	prev={prev}
 	next={next}
 	seriesPosts={seriesPosts}
+	relatedPosts={relatedPosts}
 >
 	<Content />
 </PostLayout>

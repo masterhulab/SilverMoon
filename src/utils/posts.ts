@@ -131,3 +131,30 @@ export function getPrevNextPosts(
 		next: idx < chrono.length - 1 ? chrono[idx + 1] : null,
 	};
 }
+
+export function getRelatedPosts(allPosts: PostEntry[], current: PostEntry, limit = 3): PostEntry[] {
+	const currentTags = new Set(getPostTags(current).map((t) => t.toLowerCase()));
+	const scored = allPosts
+		.filter((p) => p.id !== current.id)
+		.map((candidate) => {
+			let score = 0;
+			if (current.data.series && candidate.data.series === current.data.series) {
+				score += 5;
+			}
+			if (current.data.category && candidate.data.category === current.data.category) {
+				score += 3;
+			}
+			for (const tag of getPostTags(candidate)) {
+				if (currentTags.has(tag.toLowerCase())) {
+					score += 2;
+				}
+			}
+			return { post: candidate, score };
+		})
+		.sort((a, b) => {
+			if (b.score !== a.score) return b.score - a.score;
+			return b.post.data.published.getTime() - a.post.data.published.getTime();
+		});
+
+	return scored.slice(0, limit).map((item) => item.post);
+}

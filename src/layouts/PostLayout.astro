@@ -12,6 +12,7 @@ import PhotoSwipeInit from "@/components/post/PhotoSwipeInit.astro";
 import PostMeta from "@/components/post/PostMeta.astro";
 import PostNav from "@/components/post/PostNav.astro";
 import ReadingProgress from "@/components/post/ReadingProgress.astro";
+import RelatedPosts from "@/components/post/RelatedPosts.astro";
 import SeriesNav from "@/components/post/SeriesNav.astro";
 import TableOfContents from "@/components/post/TableOfContents.astro";
 import { siteConfig } from "@/config/site";
@@ -28,9 +29,10 @@ export interface Props {
 	prev: PostEntry | null;
 	next: PostEntry | null;
 	seriesPosts: PostEntry[];
+	relatedPosts?: PostEntry[];
 }
 
-const { post, headings, minutes, words, prev, next, seriesPosts } = Astro.props;
+const { post, headings, minutes, words, prev, next, seriesPosts, relatedPosts = [] } = Astro.props;
 const cover = getPostCover(post);
 const permalink = new URL(`/posts/${post.id}/`, Astro.site ?? siteConfig.siteUrl).toString();
 const ui = getUi(siteConfig.lang);
@@ -95,6 +97,7 @@ const ui = getUi(siteConfig.lang);
 		</article>
 
 		<PostFooterExtra />
+		<RelatedPosts posts={relatedPosts} />
 		<PostNav prev={prev} next={next} />
 		<Comment />
 	</MainGridLayout>

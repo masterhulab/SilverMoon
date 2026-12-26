@@ -248,6 +248,14 @@ const huePresets = [
 			},
 			{ signal },
 		);
+
+		window.addEventListener(
+			"mh:theme-change",
+			() => {
+				syncIcons(getStoredMode());
+			},
+			{ signal },
+		);
 	}
 
 	document.addEventListener("astro:page-load", setupThemeControls);

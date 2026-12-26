@@ -1,6 +1,8 @@
 ---
 import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
 
+const ui = getUi(siteConfig.lang);
 const currentYear = new Date().getFullYear();
 const yearText =
 	currentYear > siteConfig.startYear
@@ -14,6 +16,15 @@ const yearText =
 			&copy; {yearText} {siteConfig.profile.name}. All rights reserved.
 		</p>
 		<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+			<button
+				id="shortcut-help-trigger"
+				type="button"
+				class="inline-flex items-center gap-1 transition-colors hover:text-[var(--primary)]"
+				title={ui.shortcutsTitle}
+			>
+				<kbd class="rounded border border-[var(--border-color)] px-1 font-mono text-[10px]">?</kbd>
+				<span>{ui.shortcutsBtnLabel}</span>
+			</button>
 			<a href="/rss.xml" class="transition-colors hover:text-[var(--primary)]">
 				RSS
 			</a>
