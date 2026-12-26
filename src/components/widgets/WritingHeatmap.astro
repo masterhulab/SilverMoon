@@ -1,0 +1,166 @@
+---
+import { Activity } from "lucide-astro";
+import { siteConfig } from "@/config/site";
+import { getUi } from "@/config/ui";
+import type { PostEntry } from "@/utils/posts";
+
+export interface Props {
+	posts: PostEntry[];
+}
+
+const { posts } = Astro.props;
+const ui = getUi(siteConfig.lang);
+
+function toDateKey(d: Date): string {
+	const y = d.getFullYear();
+	const m = String(d.getMonth() + 1).padStart(2, "0");
+	const day = String(d.getDate()).padStart(2, "0");
+	return `${y}-${m}-${day}`;
+}
+
+const counts = new Map<string, number>();
+let latestTime = Date.now();
+for (const post of posts) {
+	const t = post.data.published.getTime();
+	if (t > latestTime) latestTime = t;
+	const key = toDateKey(post.data.published);
+	counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+const endDate = new Date(latestTime);
+endDate.setHours(0, 0, 0, 0);
+
+// Align grid end to Saturday of the ending week (53 columns x 7 rows)
+const endAligned = new Date(endDate);
+const endDayOffset = 6 - endAligned.getDay();
+endAligned.setDate(endAligned.getDate() + endDayOffset);
+
+const totalDays = 53 * 7;
+const startDate = new Date(endAligned);
+startDate.setDate(startDate.getDate() - (totalDays - 1));
+
+const rangeStart = new Date(endDate);
+rangeStart.setDate(rangeStart.getDate() - 364);
+const rangeLabel = `${toDateKey(rangeStart)} ~ ${toDateKey(endDate)}`;
+
+interface Cell {
+	key: string;
+	count: number;
+	level: 0 | 1 | 2 | 3;
+	outOfRange: boolean;
+}
+
+const weeks: Cell[][] = [];
+const monthLabels: { col: number; label: string }[] = [];
+const isZh = siteConfig.lang.toLowerCase().startsWith("zh");
+const enMonths = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec",
+];
+let lastMonth = -1;
+
+for (let w = 0; w < 53; w++) {
+	const col: Cell[] = [];
+	for (let d = 0; d < 7; d++) {
+		const cur = new Date(startDate);
+		cur.setDate(startDate.getDate() + w * 7 + d);
+		const key = toDateKey(cur);
+		const outOfRange = cur > endDate || cur < rangeStart;
+		const count = outOfRange ? 0 : (counts.get(key) ?? 0);
+		const level: 0 | 1 | 2 | 3 = count >= 3 ? 3 : count === 2 ? 2 : count === 1 ? 1 : 0;
+		col.push({ key, count, level, outOfRange });
+
+		if (d === 0 && !outOfRange) {
+			const m = cur.getMonth();
+			if (m !== lastMonth) {
+				monthLabels.push({
+					col: w,
+					label: isZh ? `${m + 1}月` : enMonths[m],
+				});
+				lastMonth = m;
+			}
+		}
+	}
+	weeks.push(col);
+}
+---
+
+<section class="card-base p-5 sm:p-6">
+	<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+		<h2 class="flex items-center gap-2 text-sm font-bold text-[var(--text-main)]">
+			<Activity class="h-4 w-4 text-[var(--primary)]" />
+			<span>{ui.heatmapTitle}</span>
+		</h2>
+		<span class="font-mono text-[11px] text-[var(--text-faint)]">{rangeLabel}</span>
+	</div>
+
+	<div class="overflow-x-auto pb-1">
+		<div class="inline-flex min-w-max flex-col gap-1.5">
+			<div class="relative h-4 text-[10px] text-[var(--text-faint)]" style="width: 740px;">
+				{
+					monthLabels.map((item) => (
+						<span class="absolute top-0 whitespace-nowrap" style={`left: ${item.col * 14}px;`}>
+							{item.label}
+						</span>
+					))
+				}
+			</div>
+
+			<div class="grid grid-flow-col gap-[3px]" style="grid-template-rows: repeat(7, 11px);">
+				{
+					weeks.flatMap((col) =>
+						col.map((cell) => (
+							<span
+								title={
+									cell.outOfRange
+										? undefined
+										: `${cell.key} · ${cell.count} ${ui.heatmapTooltipUnit}`
+								}
+								data-level={cell.level}
+								class:list={[
+									"heatmap-cell block h-[11px] w-[11px] rounded-[2px]",
+									cell.outOfRange && "opacity-0",
+								]}
+							/>
+						)),
+					)
+				}
+			</div>
+		</div>
+	</div>
+
+	<div class="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-[var(--text-faint)]">
+		<span>{ui.heatmapLess}</span>
+		<span class="heatmap-cell h-[11px] w-[11px] rounded-[2px]" data-level="0" aria-hidden="true"></span>
+		<span class="heatmap-cell h-[11px] w-[11px] rounded-[2px]" data-level="1" aria-hidden="true"></span>
+		<span class="heatmap-cell h-[11px] w-[11px] rounded-[2px]" data-level="2" aria-hidden="true"></span>
+		<span class="heatmap-cell h-[11px] w-[11px] rounded-[2px]" data-level="3" aria-hidden="true"></span>
+		<span>{ui.heatmapMore}</span>
+	</div>
+</section>
+
+<style>
+	.heatmap-cell[data-level="0"] {
+		background-color: var(--page-bg);
+		border: 1px solid var(--border-color);
+	}
+	.heatmap-cell[data-level="1"] {
+		background-color: color-mix(in srgb, var(--primary) 35%, transparent);
+	}
+	.heatmap-cell[data-level="2"] {
+		background-color: color-mix(in srgb, var(--primary) 68%, transparent);
+	}
+	.heatmap-cell[data-level="3"] {
+		background-color: var(--primary);
+	}
+</style>

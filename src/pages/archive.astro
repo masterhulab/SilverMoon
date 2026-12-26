@@ -1,6 +1,7 @@
 ---
 import { Calendar } from "lucide-astro";
 import Sidebar from "@/components/layout/Sidebar.astro";
+import WritingHeatmap from "@/components/widgets/WritingHeatmap.astro";
 import { siteConfig } from "@/config/site";
 import { getUi } from "@/config/ui";
 import BaseLayout from "@/layouts/BaseLayout.astro";
@@ -21,7 +22,10 @@ const ui = getUi(siteConfig.lang);
 	<MainGridLayout>
 		<Sidebar slot="sidebar" />
 
-		<section class="card-base p-5 sm:p-8">
+		<div class="flex flex-col gap-5">
+			<WritingHeatmap posts={posts} />
+
+			<section class="card-base p-5 sm:p-8">
 			{
 				groups.length === 0 ? (
 					<p class="py-8 text-center text-sm text-[var(--text-muted)]">{ui.archiveEmpty}</p>
@@ -67,6 +71,7 @@ const ui = getUi(siteConfig.lang);
 					</div>
 				)
 			}
-		</section>
+			</section>
+		</div>
 	</MainGridLayout>
 </BaseLayout>
