@@ -1,7 +1,7 @@
 {
   "name": "silvermoon",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "license": "MIT",
   "description": "SilverMoon - A fast, clean Astro 5 technical blog theme for embedded & systems engineering.",
   "author": "Masterhu <https://github.com/masterhulab>",
@@ -30,6 +30,7 @@
     "check": "astro check && tsc --noEmit",
     "lint": "biome check ./src",
     "format": "biome check --write ./src",
+    "verify": "node scripts/verify-site.mjs",
     "new-post": "node scripts/new-post.mjs"
   },
   "dependencies": {

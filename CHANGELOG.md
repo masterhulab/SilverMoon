@@ -1,5 +1,13 @@
 # Changelog
 
+## [v1.1.0] - 2026-12-26
+
+### Added
+- Configurable `banner.mode` (`"image"` / `"minimal"` / `"none"`), global `Toast` notifications, and one-click section heading anchor copy
+- Desktop **Zen Focus Mode** (`F` shortcut + persisted toggle), smart **Related Posts** recommendation engine, and developer **Keyboard Shortcuts** modal (`?` shortcut)
+- Pure CSS/HTML **Annual Writing Heatmap** on `/archive/` driven by OKLCH `--primary` tokens
+- Automated `pnpm verify` site integrity gate (`scripts/verify-site.mjs`) integrated into GitHub Actions CI
+
 ## [v1.0.0] - 2026-12-13
 
 ### Added
@@ -36,6 +44,7 @@
 - SilverMoon Astro 5, Tailwind CSS v4, TypeScript strict, and Biome 2.6 project foundation
 - OKLCH `--hue` design tokens, anti-FOUC theme initialization, `BaseLayout`, `Navbar`, `MobileDrawer`, `ThemeSwitch`, `Banner`, `Footer`, `BackToTop`, and `MainGridLayout`
 
+[v1.1.0]: https://github.com/masterhulab/SilverMoon/releases/tag/v1.1.0
 [v1.0.0]: https://github.com/masterhulab/SilverMoon/releases/tag/v1.0.0
 [v0.5.0]: https://github.com/masterhulab/SilverMoon/releases/tag/v0.5.0
 [v0.4.0]: https://github.com/masterhulab/SilverMoon/releases/tag/v0.4.0

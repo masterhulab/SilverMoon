@@ -17,8 +17,9 @@
 
 ## 核心特性
 
-- **视觉与主题**：基于 OKLCH `--hue` 变量的亮/暗双模式与实时调色盘，支持可选双图 Banner（`banner.image` / `banner.darkImage`）交叉淡入与防闪烁初始化。
+- **视觉与主题**：基于 OKLCH `--hue` 变量的亮/暗双模式与实时调色盘，支持三种 Banner 模式（`image` / `minimal` / `none`）、可选双图交叉淡入与防闪烁初始化。
 - **多视图与导航**：桌面端双栏与移动端抽屉导航，支持列表 / 网格 / 紧凑三视图持久化；`专题` 下拉与专题页按文章 `series` 自动聚合排序。
+- **沉浸阅读与极客效率**：阅读进度条、圆形滚动进度返回顶部、**专注阅读模式（`F`）**、章节锚点一键复制 Toast、智能**相关文章推荐**、开发者快捷键速查面板（`?`）与年度写作热力图。
 - **技术写作管线**：Expressive Code（支持 `c` / `dts` / `dtsi` / `bb` / `bbappend` / `kconfig` / `bash`、行号与代码块折叠）、KaTeX 公式、Mermaid 亮/暗主题自适应图表、Admonition 提示块、GitHub 仓库卡片、PhotoSwipe 灯箱及中英文混排字数统计。
 - **全文检索与归档**：内置 Pagefind 构建期分片索引，提供 `Ctrl+K` 搜索弹窗与独立 `/search/` 筛选页，完整覆盖 `/archive/`、`/categories/`、`/tags/`、`/series/`、`/friends/`、`/guestbook/`、`/about/` 与带 XSL 样式表的 `/rss.xml`。
 - **双仓同步与扩展边界**：主题默认配置与个人覆盖分离，支持无侵入样式与组件插槽，内置 `zh-CN` / `en` 双语界面字典。
@@ -41,6 +42,7 @@ pnpm dev        # 启动开发服务器
 pnpm lint       # Biome 格式与静态规则检查
 pnpm check      # Astro 与 TypeScript 类型检查
 pnpm build      # 构建静态站点并生成 Pagefind 索引
+pnpm verify     # 校验产物完整性、断链、undefined 泄漏与 LF 换行
 pnpm preview    # 本地预览构建产物
 pnpm new-post "文章标题"
 ```
